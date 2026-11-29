@@ -1,6 +1,6 @@
 {
-  "note": "What each MISMO workgroup is working on, from its latest posted meeting agenda. Shown in the What We Are Working On Now boxes on the workgroup pages. Refreshed monthly.",
-  "updated": "2026-11-23",
+  "note": "What each MISMO workgroup is working on, from its latest posted meeting agenda. Shown in the What We Are Working On Now boxes on the workgroup pages. Refreshed weekly, automatically.",
+  "updated": "2026-11-29",
   "groups": {
     "digital-interoperability": {
       "date": "2026-11-12",
@@ -63,12 +63,12 @@
       ]
     },
     "tri-party-enote-bailee": {
-      "date": "2026-11-17",
+      "date": "2026-12-01",
       "items": [
         [
           "Working Session",
           "Agreement Drafting",
-          "Continuing the working session on drafting the master control agreement."
+          "The group is answering key questions about the current process to guide the master control agreement draft."
         ],
         [
           "In Progress",
@@ -76,29 +76,29 @@
           "Gathering ideas and drafting the standard, starting from the major negotiated terms summary."
         ],
         [
-          "New",
-          "Workgroup Leadership",
-          "Introducing the group's chairs and vice chairs and their responsibilities."
+          "Up Next",
+          "Initial Draft Agreement Review",
+          "The group will review the initial draft agreement on December 15, then gather feedback at the January summit session."
         ]
       ]
     },
     "verifiable-smart-doc": {
-      "date": "",
+      "date": "2025-09-17",
       "items": [
         [
           "In Progress",
-          "Mapping Specification and Samples",
-          "Working with industry participants, government agencies and other stakeholders to analyze, map and prepare Verifiable Profile samples of the Security Instrument, Loan Modification and Power of Attorney."
+          "Power of Attorney and Loan Modification Profiles",
+          "The group is reviewing progress on the Power of Attorney and Loan Modification Verifiable Profile work products."
         ],
         [
-          "Open",
-          "New Use Cases",
-          "Always looking for further use cases for Verifiable Profile specifications and samples."
+          "In Progress",
+          "SMART Doc V3 iGuide Updates",
+          "The group is updating the SMART Doc V3 implementation guide (iGuide) with the latest changes."
         ],
         [
-          "Published",
-          "SMART Doc V3 Verifiable Profile",
-          "The specification that lets document data travel with the PDF and be verified against the image."
+          "Under Review",
+          "eHELOC FAQ",
+          "The group is reviewing a set of frequently asked questions about electronic home equity lines of credit (eHELOC)."
         ]
       ]
     },
@@ -243,22 +243,22 @@
       ]
     },
     "business-glossary": {
-      "date": "2026-10-28",
+      "date": "2026-11-25",
       "items": [
         [
-          "Under Review",
-          "Handling Enumerations",
-          "Deciding how the Business Glossary should handle enumerations."
-        ],
-        [
           "In Progress",
-          "2026.02 Release",
-          "Reviewing the final additions for the 2026.02 release, including BPM updates."
+          "Fee Type Enumerations in the Glossary",
+          "Confirming the Fee Type enumerations to add and setting a focus area and term type for each."
         ],
         [
           "Working Session",
-          "Decisions and Backlog",
-          "Working through the items that need a decision and the glossary backlog."
+          "Needs a Decision Items",
+          "Finishing the review of the remaining Needs a Decision items in the Business Glossary console."
+        ],
+        [
+          "Up Next",
+          "Winter Summit Planning and Backlog",
+          "Planning for the Winter Summit and reviewing the glossary backlog, with updates on open questions to the community."
         ]
       ]
     },
@@ -363,22 +363,22 @@
       ]
     },
     "api": {
-      "date": "2026-10-27",
+      "date": "2026-12-01",
       "items": [
         [
-          "Working Session",
-          "API Toolkit Overhaul",
-          "Planning a fresh rewrite of the API Toolkit guide that covers OpenAPI 3.0 and 3.1."
+          "In Progress",
+          "Winter Summit Agenda Planning",
+          "The group is planning its Winter Summit session, including the group purpose deck and a hands-on activity."
         ],
         [
-          "In Progress",
-          "MEG 45 Update",
-          "Updating MEG 45, with completion targeted for Q4 2026 and approval for Q1 2027."
+          "Under Review",
+          "MEG 45 Draft Review",
+          "Members are reviewing the current draft of MEG 45 ahead of the Winter Summit."
         ],
         [
           "Up Next",
           "2027 Roadmap",
-          "Updating the roadmap for the Winter Summit, including new education videos."
+          "The group is updating its 2027 roadmap to present at the Winter Summit."
         ]
       ]
     },
@@ -503,17 +503,17 @@
       ]
     },
     "avm": {
-      "date": "2026-11-23",
+      "date": "2026-11-30",
       "items": [
-        [
-          "Under Review",
-          "AVM Model Name Type Values",
-          "Gathering feedback on reference model values for AVM Model Name Type."
-        ],
         [
           "Working Session",
           "AVM Fairness Testing Guidance Document",
           "Working session on the AVM Fairness Testing guidance document."
+        ],
+        [
+          "Under Review",
+          "AVM Model Name Type Values",
+          "Gathering feedback on reference model values for AVM Model Name Type."
         ],
         [
           "In Progress",
@@ -603,22 +603,22 @@
       ]
     },
     "title-closing-docs-to-data": {
-      "date": "",
+      "date": "2025-12-17",
       "items": [
         [
-          "In Progress",
-          "ALTA Settlement Statement",
-          "Creating the dataset for the ALTA Settlement Statement."
+          "Working Session",
+          "Developing a Dataset Specification",
+          "The group is sharing knowledge on how to build a dataset specification for title and closing documents."
         ],
         [
           "In Progress",
-          "Title Policy",
-          "Creating the dataset for the Title Policy."
+          "Closing Instructions Requirements Review",
+          "The group is reviewing the existing Closing Instructions dataset to extract requirements for new work."
         ],
         [
-          "Published",
-          "Four Datasets Delivered",
-          "Title Commitment, Endorsements, Fee Sheet and Closing Protection Letter are published and in use."
+          "Discovery",
+          "Title Order Information Gaps",
+          "The group is identifying missing or additional information needed to support a Title Order."
         ]
       ]
     },
@@ -643,17 +643,17 @@
       ]
     },
     "va-docs-to-data": {
-      "date": "",
+      "date": "2025-12-17",
       "items": [
         [
-          "In Progress",
-          "Phase I: Loan Disbursement",
-          "Dataset specification and implementation guidance for VA Form 26-1820."
+          "Working Session",
+          "VA Form 26-1880 Dataset Revisions",
+          "The group is reviewing revisions to the VA Form 26-1880 dataset based on feedback from the implementation workgroup."
         ],
         [
-          "Next",
-          "Phase II: Eligibility",
-          "Updating Form 26-1880 and creating a specification for Form 26-1817."
+          "In Progress",
+          "Status of VA Forms 26-1817, 26-1805, and 26-1820",
+          "The group is checking progress on the datasets for VA Forms 26-1817, 26-1805, and 26-1820."
         ],
         [
           "Next",
