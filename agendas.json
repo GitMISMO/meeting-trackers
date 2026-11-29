@@ -83,22 +83,22 @@
       ]
     },
     "verifiable-smart-doc": {
-      "date": "2025-09-17",
+      "date": "",
       "items": [
         [
           "In Progress",
-          "Power of Attorney and Loan Modification Profiles",
-          "The group is reviewing progress on the Power of Attorney and Loan Modification Verifiable Profile work products."
+          "Mapping Specification and Samples",
+          "Working with industry participants, government agencies and other stakeholders to analyze, map and prepare Verifiable Profile samples of the Security Instrument, Loan Modification and Power of Attorney."
         ],
         [
-          "In Progress",
-          "SMART Doc V3 iGuide Updates",
-          "The group is updating the SMART Doc V3 implementation guide (iGuide) with the latest changes."
+          "Open",
+          "New Use Cases",
+          "Always looking for further use cases for Verifiable Profile specifications and samples."
         ],
         [
-          "Under Review",
-          "eHELOC FAQ",
-          "The group is reviewing a set of frequently asked questions about electronic home equity lines of credit (eHELOC)."
+          "Published",
+          "SMART Doc V3 Verifiable Profile",
+          "The specification that lets document data travel with the PDF and be verified against the image."
         ]
       ]
     },
@@ -333,7 +333,7 @@
         [
           "New",
           "FHA Credit Scoring Models",
-          "Discussing FHA’s implementation of new credit scoring models."
+          "Discussing FHA\u2019s implementation of new credit scoring models."
         ],
         [
           "In Progress",
@@ -468,7 +468,7 @@
         [
           "In Progress",
           "DG&M Framework Update",
-          "Revising the framework’s templates and artifacts, with changes to be reviewed on December 16."
+          "Revising the framework\u2019s templates and artifacts, with changes to be reviewed on December 16."
         ],
         [
           "Up Next",
@@ -603,22 +603,22 @@
       ]
     },
     "title-closing-docs-to-data": {
-      "date": "2025-12-17",
+      "date": "",
       "items": [
         [
-          "Working Session",
-          "Developing a Dataset Specification",
-          "The group is sharing knowledge on how to build a dataset specification for title and closing documents."
+          "In Progress",
+          "ALTA Settlement Statement",
+          "Creating the dataset for the ALTA Settlement Statement."
         ],
         [
           "In Progress",
-          "Closing Instructions Requirements Review",
-          "The group is reviewing the existing Closing Instructions dataset to extract requirements for new work."
+          "Title Policy",
+          "Creating the dataset for the Title Policy."
         ],
         [
-          "Discovery",
-          "Title Order Information Gaps",
-          "The group is identifying missing or additional information needed to support a Title Order."
+          "Published",
+          "Four Datasets Delivered",
+          "Title Commitment, Endorsements, Fee Sheet and Closing Protection Letter are published and in use."
         ]
       ]
     },
@@ -643,17 +643,17 @@
       ]
     },
     "va-docs-to-data": {
-      "date": "2025-12-17",
+      "date": "",
       "items": [
         [
-          "Working Session",
-          "VA Form 26-1880 Dataset Revisions",
-          "The group is reviewing revisions to the VA Form 26-1880 dataset based on feedback from the implementation workgroup."
+          "In Progress",
+          "Phase I: Loan Disbursement",
+          "Dataset specification and implementation guidance for VA Form 26-1820."
         ],
         [
-          "In Progress",
-          "Status of VA Forms 26-1817, 26-1805, and 26-1820",
-          "The group is checking progress on the datasets for VA Forms 26-1817, 26-1805, and 26-1820."
+          "Next",
+          "Phase II: Eligibility",
+          "Updating Form 26-1880 and creating a specification for Form 26-1817."
         ],
         [
           "Next",
@@ -688,7 +688,7 @@
         [
           "Up Next",
           "MISMO Winter Summit",
-          "Planning the group’s Winter Summit session."
+          "Planning the group\u2019s Winter Summit session."
         ]
       ]
     }
