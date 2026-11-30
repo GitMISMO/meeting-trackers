@@ -68,9 +68,20 @@ year of one workgroup is a few kilobytes — far inside the relay's 1 MB-a-save 
   answers **409**; the change is re-applied on top of theirs and sent again. Two facilitators
   logging different meetings never overwrite each other.
 - Saves made within a moment of each other go out as one commit, and commits go out one at a time.
-- The relay has no push, so loaded files are re-read every 30 seconds while the page is in use
-  (every 2 minutes after ten idle minutes, not at all while the tab is hidden). Someone else's work
-  appears without a reload.
+- The relay has no push, so loaded files are re-read (CN-117, Nov 29, 2026; before, every file
+  every 30 seconds): **busy files** — `own-index`, `people`, `sched` and this year's (and later)
+  meeting files — every 2 minutes, every 3 after ten idle minutes; **everything else** (earlier
+  years, `groups`, `companies` and the other lists) every 15 minutes; `baseline` never. Nothing is
+  read while the tab is hidden; when it shows again, whatever came due is read once. Someone else's
+  work appears without a reload. Leadership HQ's roster is read on opening and every 30 minutes,
+  never in a hidden tab.
+- **GitHub's hourly limit** (CN-014 / CN-117): every app on the relay shares one GitHub account and
+  its 5,000 calls an hour. An answer of HTTP 429, the code `RATE_LIMITED`, or a message containing
+  "rate limit exceeded" pauses every relay call from the page for 5 minutes, or until the reset time
+  the answer gives (`resetAt`, `reset`, `retryAfter`, or the `Retry-After` / `X-RateLimit-Reset`
+  headers). A save that hits it is kept (never taken back), the page says quietly that it will save
+  shortly, and it goes out when the pause ends. Checked by `test/rate-limit.mjs` in
+  meeting-trackers-data.
 - **Unreachable relay:** the change stays queued, the person is told it has not saved yet, and it
   goes out when the connection is back.
 - **Misconfigured relay** (`TOKEN`, `GITHUB`, `UNKNOWN_PROJECT`): reported at once rather than

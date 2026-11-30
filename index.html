@@ -105,8 +105,19 @@ img{max-width:100%}
    the whole file as this page had it (before, the retry put the older copy back).
 
    Seeing other people's work: the relay has no push, so loaded files are re-read
-   every 30 seconds while the page is in use (every 2 minutes after ten idle
-   minutes, not at all while the tab is hidden).
+   (CN-117, November 29, 2026; before, every loaded file was re-read every 30
+   seconds). Busy files (own-index, people, sched, and this year's and later
+   meeting files) every 2 minutes, every 3 after ten idle minutes; everything
+   else (past years, groups, companies and the other lists) every 15 minutes;
+   the imported history never. Nothing is read while the tab is hidden; when it
+   shows again, whatever is due is read once.
+
+   GitHub's hourly limit (CN-014 / CN-117): every app on the relay shares one
+   GitHub account and its 5,000 calls an hour. An answer of HTTP 429, the code
+   RATE_LIMITED, or a message containing "rate limit exceeded" pauses every
+   relay call from this page for 5 minutes, or until the reset time the answer
+   gives. A save that hits it stays on the page (never taken back) and goes out
+   when the pause ends; the page says so in a quiet line.
 
    Sign-in is the shared resources.mismo.org sign-in (/assets/session.js).
    ========================================================================== */
@@ -116,7 +127,10 @@ img{max-width:100%}
 
   var RELAY_URL = 'https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws';
   var PROJECT = 'meeting-trackers';
-  var POLL_MS = 30000, IDLE_POLL_MS = 120000, IDLE_AFTER = 10 * 60000;
+  var BUSY_MS = 2 * 60000, BUSY_IDLE_MS = 3 * 60000, CALM_MS = 15 * 60000, IDLE_AFTER = 10 * 60000;
+  var POLL_MS = BUSY_MS;        /* kept for anything that reads config.POLL_MS */
+  var LIMIT_MS = 5 * 60000;     /* how long a rate-limit answer pauses relay calls when it gives no reset time */
+  var BUSY_GROUPED = ['people', 'sched'];   /* the lists that change while attendance is being logged */
   var FLUSH_MS = 350, RETRY_MS = 8000;
   var MAX_FILE = 940000;        /* the relay takes at most 1,000,000 bytes a save */
   /* every collection but meetings is a handful of bucket documents, so each collection
@@ -307,11 +321,16 @@ img{max-width:100%}
   window.__mtMerge = { doc: mgDoc, same: mgSame, ask: mgAsk };
 
   /* ---------- where a document is filed ---------- */
+  var FILE_YEAR = {};
   function place(path) {
     var seg = String(path).split('/');
     if (seg.length !== 2) throw err('invalid_argument', 'Not a document path: ' + path);
     var c0 = seg[0];
-    if (c0 === 'meetings') return { file: fname('m-' + seg[1]), own: true, coll: c0, id: seg[1] };
+    if (c0 === 'meetings') {
+      var mf = fname('m-' + seg[1]), yr = +(String(seg[1]).split('__')[1] || 0);
+      if (yr) FILE_YEAR[mf] = yr;              /* the file name can be shortened, so remember its year here */
+      return { file: mf, own: true, coll: c0, id: seg[1] };
+    }
     if (GROUPED.indexOf(c0) >= 0) return { file: fname(c0), coll: c0, id: seg[1] };
     return { file: fname(c0), coll: c0, id: seg[1] };
   }
@@ -319,8 +338,52 @@ img{max-width:100%}
   function filesOfColl(coll) { return groupFor(coll).concat(['own-index']); }
 
   /* ---------- talking to the relay ---------- */
-  var status = { offline: false, lastError: '' };
+  var status = { offline: false, lastError: '', limitedUntil: 0 };
+  /* ---- GitHub's hourly limit (CN-117, November 29, 2026) ----
+     Every app on the relay shares one GitHub account and its 5,000 calls an hour. When an
+     answer says the limit is reached, every relay call from this page waits: 5 minutes, or
+     until the reset time the answer gives. Saves are kept and sent when the wait ends. */
+  var limitUntil = 0;
+  function isRateLimit(httpStatus, b, text) {
+    if (httpStatus === 429) return true;
+    if (b && (b.error === 'RATE_LIMITED' || b.code === 'RATE_LIMITED')) return true;
+    return /rate limit exceeded/i.test(String((b && (b.message || b.error)) || '') + ' ' + String(text || ''));
+  }
+  /* the reset time, if the answer gives one: a date, epoch seconds or ms, or seconds to wait */
+  function resetFrom(b, r) {
+    var t = 0, v;
+    var asTime = function (x) {
+      if (x == null || x === '') return 0;
+      if (typeof x === 'number' || /^\d+$/.test(String(x))) { x = +x; return x > 1e12 ? x : x > 1e9 ? x * 1000 : 0; }
+      var d = Date.parse(x); return isNaN(d) ? 0 : d;
+    };
+    if (b) {
+      t = asTime(b.resetAt) || asTime(b.reset) || asTime(b.resetsAt);
+      v = b.retryAfter != null ? b.retryAfter : b.retryAfterSeconds;
+      if (!t && v != null && isFinite(+v)) t = now() + (+v) * 1000;
+    }
+    try {
+      if (!t && r && r.headers) {
+        v = r.headers.get('Retry-After');
+        if (v) t = isFinite(+v) ? now() + (+v) * 1000 : asTime(v);
+        if (!t) t = asTime(r.headers.get('X-RateLimit-Reset'));
+      }
+    } catch (e) {}
+    return t;
+  }
+  function hitLimit(resetAt) {
+    var until = resetAt && resetAt > now() ? Math.min(resetAt, now() + 65 * 60000) : now() + LIMIT_MS;
+    until = Math.max(until, now() + 30000) + Math.round(Math.random() * 15000);   /* not every tab at the same second */
+    if (until > limitUntil) limitUntil = until;
+    status.limitedUntil = limitUntil;
+    return limitUntil;
+  }
+  function limited() { return now() < limitUntil; }
+  function afterLimit() {
+    return !limited() ? Promise.resolve() : new Promise(function (r) { setTimeout(r, limitUntil - now()); }).then(afterLimit);
+  }
   function net(method, name, body) {
+    if (limited()) return afterLimit().then(function () { return net(method, name, body); });
     var rs = RS(), tok = rs && rs.token();
     if (!tok) return Promise.reject(err('SIGNED_OUT', 'Not signed in', 401));
     var headers = { 'Authorization': 'Bearer ' + tok };
@@ -329,8 +392,14 @@ img{max-width:100%}
       method: method, cache: 'no-store', headers: headers, body: body ? JSON.stringify(body) : undefined
     }).then(function (r) {
       status.offline = false;
-      return r.json().catch(function () { return {}; }).then(function (b) {
+      return r.text().catch(function () { return ''; }).then(function (text) {
+        var b = {};
+        try { b = text ? JSON.parse(text) : {}; } catch (x) { b = {}; }
         if (r.ok) return b;
+        if (isRateLimit(r.status, b, text)) {
+          hitLimit(resetFrom(b, r));
+          throw err('RATE_LIMITED', (b && b.message) || 'GitHub rate limit exceeded', 429);
+        }
         var e = err((b && b.error) || ('HTTP_' + r.status), b && b.message, r.status);
         if (r.status === 401 && rs) needSignIn();
         throw e;
@@ -422,7 +491,12 @@ img{max-width:100%}
       };
       /* the file could not be read first, so nothing was queued: say so, rather than
          promise it will go out later (November 6, 2026) */
-      if (!f.loaded) ensure(f).then(go, function (e) { try { if (e && typeof e === 'object') e.notQueued = true; } catch (x) {} rej(e); });
+      var notQueued = function (e) { try { if (e && typeof e === 'object') e.notQueued = true; } catch (x) {} rej(e); };
+      /* GitHub's hourly limit while reading it first: read it again when the pause ends (CN-117) */
+      if (!f.loaded) ensure(f).then(go, function (e) {
+        if (e && e.code === 'RATE_LIMITED') { problem(e); ensure(f).then(go, notQueued); return; }
+        notQueued(e);
+      });
       else go();
     });
   }
@@ -478,6 +552,13 @@ img{max-width:100%}
       });
     };
     attempt().catch(function (e) {
+      /* GitHub's hourly limit: keep the change and send it when the pause ends (CN-117) */
+      if (e && e.code === 'RATE_LIMITED') {
+        if (!limited()) hitLimit(0);
+        setTimeout(function () { schedule(f, 0); }, Math.max(0, limitUntil - now()) + 500);
+        problem(e);
+        return;
+      }
       var transient = e && (e.code === 'OFFLINE' || e.status === 401 || e.code === 'SIGNED_OUT' ||
         (e.status >= 500 && e.code !== 'TOKEN' && e.code !== 'GITHUB' && e.code !== 'REJECTED'));
       if (transient) {
@@ -589,19 +670,30 @@ img{max-width:100%}
       } catch (e) {}
     }, 400);
   }
+  /* busy files: the ones that change while attendance is being logged (CN-117) */
+  function busy(f) {
+    if (f.name === 'own-index') return true;
+    if (BUSY_GROUPED.some(function (g) { return fname(g) === f.name; })) return true;
+    var y = FILE_YEAR[f.name];
+    return !!y && y >= new Date().getFullYear();
+  }
   function poll() {
     if (!ready || !(RS() && RS().token())) return;
-    if (document.visibilityState === 'hidden') return;
-    var gap = now() - lastActive > IDLE_AFTER ? IDLE_POLL_MS : POLL_MS;
+    if (document.hidden || document.visibilityState === 'hidden') return;
+    if (limited()) return;
+    var idle = now() - lastActive > IDLE_AFTER;
     Object.keys(F).forEach(function (k) {
       var f = F[k];
+      if (f.name === BASELINE) return;          /* read once at sign-in; nothing re-reads it */
       if (!f.loaded || f.flushing || f.pending.length || f.loading) return;
+      var gap = busy(f) ? (idle ? BUSY_IDLE_MS : BUSY_MS) : CALM_MS;
       if (now() - (f.polledAt || f.loadedAt) < gap) return;
       f.polledAt = now();
       load(f).catch(function () {});
     });
   }
   setInterval(poll, 5000);
+  /* back from a hidden tab: whatever came due while it was hidden is read once, now */
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { lastActive = now(); poll(); } });
 
   /* ---------- who is signed in ---------- */
@@ -818,11 +910,19 @@ img{max-width:100%}
     try { if (typeof window.toast === 'function') { window.toast(text, !!bad); return; } } catch (e) {}
     console[bad ? 'error' : 'log'](text);
   }
-  var troubled = false;
+  var troubled = false, saidLimit = 0;
   function problem(e, lost) {
     status.lastError = (e && (e.code || e.message)) || 'error';
     if (lost) { note('That did not save (' + ((e && (WHY[e.code] || e.message)) || 'relay error') + '). It has been taken back.', true); return; }
     troubled = true;
+    if (e && e.code === 'RATE_LIMITED') {
+      if (saidLimit === limitUntil) return;
+      saidLimit = limitUntil;
+      var mins = Math.max(1, Math.round((limitUntil - now()) / 60000));
+      note('GitHub is busy for MISMO\u2019s tools right now. Your change is kept here and will save by itself in about ' +
+        mins + ' minute' + (mins === 1 ? '' : 's') + ' \u2014 keep this tab open.', false);
+      return;
+    }
     note(e && (e.status === 401 || e.code === 'SIGNED_OUT')
       ? 'Sign in again to finish saving — nothing is lost.'
       : 'Not saved yet — trying again. Keep this tab open.', true);
@@ -838,8 +938,10 @@ img{max-width:100%}
     }
   };
   window.__mtRelay = { files: F, place: place, poll: poll, pending: anyPending, refresh: changedByOthers,
-    pendingCount: pendingCount, status: status,
-    config: { RELAY_URL: RELAY_URL, PROJECT: PROJECT, POLL_MS: POLL_MS } };
+    pendingCount: pendingCount, status: status, limited: limited, hitLimit: hitLimit,
+    isRateLimit: isRateLimit, resetFrom: resetFrom, busy: busy,
+    config: { RELAY_URL: RELAY_URL, PROJECT: PROJECT, POLL_MS: POLL_MS, BUSY_MS: BUSY_MS,
+      BUSY_IDLE_MS: BUSY_IDLE_MS, CALM_MS: CALM_MS, LIMIT_MS: LIMIT_MS } };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hookSession); else hookSession();
 })();
@@ -3064,8 +3166,14 @@ function lhqRole(p){ p=String(p||""); return /vice/i.test(p)?"vice":/chair/i.tes
 async function lhqRead(name){
   const cfg=window.__mtRelay&&window.__mtRelay.config, rs=window.ResourcesSession;
   const tok=rs&&rs.token&&rs.token(); if(!cfg||!tok) return null;
+  const R=window.__mtRelay;
+  if(R.limited&&R.limited()) return null;   /* GitHub's hourly limit: wait it out (CN-117) */
   const r=await fetch(cfg.RELAY_URL+"/elections-hq/data/"+name,{cache:"no-store",headers:{Authorization:"Bearer "+tok}});
-  if(!r.ok) return null;               /* no access to Leadership HQ: nothing to do */
+  if(!r.ok){
+    const t=await r.text().catch(()=>""); let b=null; try{ b=JSON.parse(t); }catch(e){}
+    if(R.isRateLimit&&R.isRateLimit(r.status,b,t)) R.hitLimit(R.resetFrom(b,r));
+    return null;                       /* no access to Leadership HQ: nothing to do */
+  }
   const j=await r.json().catch(()=>null);
   return (j&&j.data&&j.data.docs)||null;
 }
@@ -3107,7 +3215,9 @@ async function syncLeadersFromLHQ(){
   finally{ LHQ_BUSY=false; }
 }
 (function(){ let last=0;
-  setInterval(()=>{ if(!M.dbReady||!CANWRITE||Date.now()-last<30*60000) return; last=Date.now(); syncLeadersFromLHQ(); },15000);
+  setInterval(()=>{ if(!M.dbReady||!CANWRITE||document.hidden||Date.now()-last<30*60000) return;
+    if(window.__mtRelay&&window.__mtRelay.limited&&window.__mtRelay.limited()) return;
+    last=Date.now(); syncLeadersFromLHQ(); },15000);
 })();
 function leadSection(gk,after){
   const g=M.gr.get(gk)||{name:gk};
@@ -6078,6 +6188,7 @@ function dbErr(e){
       :"Your sign-in has expired, so that was not saved. Sign in again, then save it again.";
   /* the save relay's own codes, when this copy is hosted on resources.mismo.org */
   if(c==="TOKEN"||c==="UNKNOWN_PROJECT") return "Saving is not set up correctly for this page yet. Tell Jonna \u2014 trying again will not help.";
+  if(c==="RATE_LIMITED") return "GitHub is busy for MISMO\u2019s tools right now. Your change is kept here and will save by itself in a few minutes \u2014 keep this tab open.";
   if(c==="GITHUB") return "The save relay could not reach its storage. Nothing was saved. Tell Jonna if it keeps happening.";
   if(c==="REJECTED") return "The relay refused that change. You may not have permission to log attendance.";
   if(c==="OFFLINE") return "No connection to the save relay. Your change is still here \u2014 it will go out when the connection is back.";
@@ -7053,7 +7164,7 @@ const HELP=[
    '<tr><td><b>Back to Active</b></td><td>A fresh series goes on Outlook from the next meeting date, with the details.</td><td>About a minute.</td></tr>'+
    '<tr><td><b>Mark Cancelled</b> on one meeting</td><td>That date comes off the Outlook calendar and the website calendar files. The rest of the series stays.</td><td>Outlook in about a minute. Subscribers’ calendars when their app next refreshes, usually within a few hours.</td></tr>'+
    '<tr><td><b>Move This Meeting</b></td><td>Just that date moves, on Outlook and on the website calendar files. Attendance is still logged on the original meeting.</td><td>Same as above.</td></tr>'+
-   '<tr><td><b>Attendance</b></td><td>Stats, drill-downs, Issues and the Member 360 figures. Never on the calendar or the website.</td><td>At once here; others see it within 30 seconds.</td></tr>'+
+   '<tr><td><b>Attendance</b></td><td>Stats, drill-downs, Issues and the Member 360 figures. Never on the calendar or the website.</td><td>At once here; others see it within about 2 minutes (this year’s meetings) or 15 minutes (earlier years).</td></tr>'+
    '<tr><td><b>Attendance</b> (overnight)</td><td>Leadership’s reading copy, and the CMS’s Certified Consultant points feed (the last 24 months, by person). Both read only.</td><td>The next morning.</td></tr>'+
    '<tr><td><b>Company category</b></td><td>Every person at that company, every chart and the Member 360 figures.</td><td>At once.</td></tr>'+
    '</tbody></table>'},
@@ -7152,7 +7263,8 @@ const HELP=[
    '<tr><td><b>baseline</b></td><td>The history imported from the original tracker workbooks. Day-to-day logging never touches it.</td></tr>'+
    '</tbody></table>',
   notes:["<b>Two people saving at once</b> never overwrite each other — the second save is reapplied on top of the first. If the connection drops, the change waits and goes out when it is back. If your sign-in expires, you are asked to sign in again and nothing is lost.",
-   "<b>Others’ work appears without a reload</b>, every 30 seconds while the page is open."]},
+   "<b>Others’ work appears without a reload</b>: this year’s meetings, people and schedules every 2 minutes (3 when you have been away from the keyboard ten minutes), everything else every 15. Nothing is read while the tab is hidden; it catches up when you come back.",
+   "<b>GitHub’s hourly limit.</b> Every MISMO tool on the save relay shares one GitHub account and its 5,000 calls an hour. If it runs out, the page says your change will save by itself shortly, keeps it, and sends it when GitHub allows again (about 5 minutes). Keep the tab open until it says All changes saved."]},
  {id:"behind",k:"#14486e",name:"Behind the Scenes",
   lead:"Every piece, what it does and where it lives. For Jonna, and for anyone looking after Meeting Trackers later.",
   html:'<table><thead><tr><th>Piece</th><th>What It Does</th><th>Where It Lives</th></tr></thead><tbody>'+
