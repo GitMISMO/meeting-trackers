@@ -87,6 +87,14 @@ year of one workgroup is a few kilobytes — far inside the relay's 1 MB-a-save 
 - **Misconfigured relay** (`TOKEN`, `GITHUB`, `UNKNOWN_PROJECT`): reported at once rather than
   retried forever, because retrying will not fix it.
 - **Expired sign-in:** the save waits, the person is asked to sign in again, nothing is lost.
+- **No pop-ups about problems in the background** (CN-120, Nov 30, 2026). A person only ever hears
+  about their own save, in a calm line that never names the relay, GitHub, a flow, a job or a feed.
+  Everything else goes on **System Health** as a Problem or Warning line (what is wrong, since when,
+  what fixes it): GitHub's hourly limit, a background re-read that failed, Leadership HQ's roster
+  that could not be read or copied in (that sync's own saves never toast or ask a question), and a
+  relay that is not set up right. There is no System Health page yet, so it shows only to Jonna (her
+  signed-in email), as one quiet line at the top of Help → When It Stops; no nav badge. It lists what
+  that open tab has seen. Checked by `test/background-problems.mjs` in meeting-trackers-data.
 
 ### Who Logged It
 

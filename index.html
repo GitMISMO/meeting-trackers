@@ -79,6 +79,31 @@ img{max-width:100%}
 })();
 </script>
 <script>
+/* System Health (CN-120, Jonna, November 30, 2026): problems in the background (GitHub's hourly
+   limit, a background re-read that failed, Leadership HQ's roster that could not be read or copied
+   in, a relay that is not set up right) never pop up for staff. They are kept here, one line per
+   problem with what is wrong, since when and what fixes it, and shown only to Jonna, as one quiet
+   line in Help → When It Stops (Meeting Trackers has no System Health page or Settings yet).
+   A person's own save still gets a calm line about that save, never naming jobs, feeds or flows. */
+window.__mtHealth = window.__mtHealth || (function () {
+  var L = {};
+  return {
+    /* level: 'Problem' or 'Warning'; no level clears the line */
+    set: function (key, level, what, fix) {
+      if (!level) { delete L[key]; return; }
+      var was = L[key];
+      L[key] = { key: key, level: level, what: String(what || ''), fix: String(fix || ''),
+        since: was && was.level === level ? was.since : Date.now() };
+    },
+    clear: function (key) { delete L[key]; },
+    list: function () {
+      return Object.keys(L).map(function (k) { return L[k]; })
+        .sort(function (a, b) { return (a.level === b.level ? 0 : a.level === 'Problem' ? -1 : 1) || a.since - b.since; });
+    }
+  };
+})();
+</script>
+<script>
 /* ============================================================================
    MEETING TRACKERS ON resources.mismo.org — the same door Summit HQ uses
    ----------------------------------------------------------------------------
@@ -376,6 +401,13 @@ img{max-width:100%}
     until = Math.max(until, now() + 30000) + Math.round(Math.random() * 15000);   /* not every tab at the same second */
     if (until > limitUntil) limitUntil = until;
     status.limitedUntil = limitUntil;
+    /* System Health only (CN-120): staff are never told about the pause unless a save of theirs waits */
+    try {
+      var t = new Date(limitUntil);
+      window.__mtHealth.set('limit', 'Warning', 'GitHub\u2019s hourly limit for MISMO\u2019s tools was reached, so this page paused its ' +
+        'background reads and saves until ' + t.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.',
+        'Nothing to do: it resumes by itself and no save is lost. If it happens often, the apps on the save relay are reading too much (CN-014 / CN-117).');
+    } catch (x) {}
     return limitUntil;
   }
   function limited() { return now() < limitUntil; }
@@ -392,6 +424,7 @@ img{max-width:100%}
       method: method, cache: 'no-store', headers: headers, body: body ? JSON.stringify(body) : undefined
     }).then(function (r) {
       status.offline = false;
+      if (!limited()) try { window.__mtHealth.clear('limit'); } catch (x) {}
       return r.text().catch(function () { return ''; }).then(function (text) {
         var b = {};
         try { b = text ? JSON.parse(text) : {}; } catch (x) { b = {}; }
@@ -479,12 +512,14 @@ img{max-width:100%}
   /* ---------- saving ---------- */
   /* `base`: the document as the change started from it. Left out, it is the copy this page
      holds right now (November 5, 2026). */
-  function queue(path, kind, data, base) {
+  /* `bg`: a label when the page saves this on its own (the Leadership HQ copy), not because the
+     person did something; its problems go to System Health, never on screen (CN-120) */
+  function queue(path, kind, data, base, bg) {
     var p = place(path), f = file(p.file, p.own);
     return new Promise(function (res, rej) {
       var go = function () {
         var from = base !== undefined ? clone(base) : (kind !== 'delete' ? clone(docIn(f, path)) : undefined);
-        var op = { kind: kind, path: path, data: data, base: from, res: res, rej: rej };
+        var op = { kind: kind, path: path, data: data, base: from, res: res, rej: rej, bg: bg || '' };
         f.pending.push(op); f.view = null;
         if (p.own) register(path, kind !== 'delete');
         schedule(f, FLUSH_MS);
@@ -494,7 +529,7 @@ img{max-width:100%}
       var notQueued = function (e) { try { if (e && typeof e === 'object') e.notQueued = true; } catch (x) {} rej(e); };
       /* GitHub's hourly limit while reading it first: read it again when the pause ends (CN-117) */
       if (!f.loaded) ensure(f).then(go, function (e) {
-        if (e && e.code === 'RATE_LIMITED') { problem(e); ensure(f).then(go, notQueued); return; }
+        if (e && e.code === 'RATE_LIMITED') { problem(e, false, bg); ensure(f).then(go, notQueued); return; }
         notQueued(e);
       });
       else go();
@@ -529,6 +564,8 @@ img{max-width:100%}
     if (!(RS() && RS().token())) { f.waitingSignIn = true; needSignIn(); return; }
     f.flushing = true;
     var batch = f.pending.slice(), tries = 0;
+    /* only the page's own background saves in this batch: nothing on screen about it (CN-120) */
+    var bgOnly = batch.every(function (op) { return op.bg; }) ? batch[0].bg : '';
     var attempt = function () {
       return ensure(f).then(function () {
         var next = applyOps(f, clone(f.server), batch, true);
@@ -537,7 +574,8 @@ img{max-width:100%}
         return put(f.name, { content: next, sha: f.sha }).then(function (b) {
           f.server = next; f.sha = (b && b.sha) || f.sha; f.loadedAt = now();
           f.pending = f.pending.filter(function (op) { return batch.indexOf(op) < 0; }); f.view = null;
-          batch.forEach(function (op) { op.res(); });
+          batch.forEach(function (op) { op.res(); try { if (op.bg) window.__mtHealth.clear('bg:' + op.bg); } catch (x) {} });
+          try { window.__mtHealth.clear('relay'); } catch (x) {}
           saved();
           /* someone else's work was folded in on the way: show it here too */
           if (batch.some(function (op) { return op.blended; })) changedByOthers();
@@ -556,7 +594,7 @@ img{max-width:100%}
       if (e && e.code === 'RATE_LIMITED') {
         if (!limited()) hitLimit(0);
         setTimeout(function () { schedule(f, 0); }, Math.max(0, limitUntil - now()) + 500);
-        problem(e);
+        problem(e, false, bgOnly);
         return;
       }
       var transient = e && (e.code === 'OFFLINE' || e.status === 401 || e.code === 'SIGNED_OUT' ||
@@ -564,12 +602,12 @@ img{max-width:100%}
       if (transient) {
         if (e.status === 401 || e.code === 'SIGNED_OUT') f.waitingSignIn = true;
         else setTimeout(function () { schedule(f, 0); }, RETRY_MS);
-        problem(e);
+        problem(e, false, bgOnly);
         return;
       }
       f.pending = f.pending.filter(function (op) { return batch.indexOf(op) < 0; }); f.view = null;
       batch.forEach(function (op) { op.rej(e); });
-      problem(e, true);
+      problem(e, true, bgOnly);
     }).then(function () {
       f.flushing = false;
       if (f.pending.length && !f.waitingSignIn) schedule(f, FLUSH_MS);
@@ -634,7 +672,7 @@ img{max-width:100%}
         return (fresh ? Promise.resolve(f) : load(f)).then(function () { return docSnap(path, docIn(f, path), f.pending.length > 0); });
       },
       /* opts.base: the copy this change started from (see queue) */
-      set: function (data, opts) { return queue(path, 'set', data, opts ? opts.base : undefined); },
+      set: function (data, opts) { return queue(path, 'set', data, opts ? opts.base : undefined, opts && opts.bg); },
       update: function (patch, opts) { return queue(path, 'update', patch, opts ? opts.base : undefined); },
       delete: function () { return queue(path, 'delete', null); }
     };
@@ -689,7 +727,16 @@ img{max-width:100%}
       var gap = busy(f) ? (idle ? BUSY_IDLE_MS : BUSY_MS) : CALM_MS;
       if (now() - (f.polledAt || f.loadedAt) < gap) return;
       f.polledAt = now();
-      load(f).catch(function () {});
+      /* a background re-read that fails is never shown to staff: System Health only (CN-120) */
+      load(f).then(function () { try { window.__mtHealth.clear('reads'); } catch (x) {} }, function (e) {
+        if (!e || e.code === 'RATE_LIMITED' || e.code === 'SIGNED_OUT' || e.status === 401) return;
+        try {
+          window.__mtHealth.set('reads', 'Warning', 'The background re-read of \u201c' + f.name + '\u201d did not work (' +
+            (e.code === 'OFFLINE' ? 'no connection to the save relay' : (e.code || e.message || 'relay error')) +
+            '), so other people\u2019s newest work may not show on this page yet.',
+            'Usually clears by itself on the next re-read (2 to 15 minutes). If it stays, check the save relay is answering and GitHub is up; reloading the page reads everything again.');
+        } catch (x) {}
+      });
     });
   }
   setInterval(poll, 5000);
@@ -903,29 +950,57 @@ img{max-width:100%}
   }
 
   /* ---------- a quiet line when a save has a problem ---------- */
+  /* CN-120 (November 30, 2026): the person hears only about their own save, calmly, with no
+     relay or GitHub talk; what is behind it (a relay not set up right, GitHub unreachable, the
+     hourly limit) goes on System Health for Jonna. The page's own background saves say nothing. */
   var WHY = { TOO_BIG: 'this part has grown too big to save in one piece',
-    REJECTED: 'the relay refused the change', TOKEN: 'the relay is not set up right',
-    GITHUB: 'the relay could not reach GitHub', UNKNOWN_PROJECT: 'the relay does not know this tool yet' };
+    REJECTED: 'the save relay refused the change', TOKEN: 'the save relay is not set up right',
+    GITHUB: 'the save relay could not reach GitHub', UNKNOWN_PROJECT: 'the save relay does not know Meeting Trackers yet' };
+  var FIX = { TOKEN: 'The relay’s GitHub key for meeting-trackers needs renewing (Perry).',
+    UNKNOWN_PROJECT: 'Register the project key meeting-trackers on the save relay (Perry).',
+    GITHUB: 'Usually GitHub itself: check githubstatus.com. Saves wait and go out once it answers.',
+    TOO_BIG: 'That group-year file is near the relay’s 1 MB limit; it needs splitting (README, How Documents Are Filed).',
+    REJECTED: 'Check the person’s access in People & Access (facilitators Edit).' };
   function note(text, bad) {
     try { if (typeof window.toast === 'function') { window.toast(text, !!bad); return; } } catch (e) {}
     console[bad ? 'error' : 'log'](text);
   }
+  function behind(e, lost, bg) {
+    var c = e && e.code;
+    try {
+      if (bg) {
+        window.__mtHealth.set('bg:' + bg, lost ? 'Problem' : 'Warning', bg + ': ' + (lost
+          ? 'the page’s own save did not go through (' + ((WHY[c] || (e && e.message)) || 'relay error') + ').'
+          : 'the page’s own save is waiting (' + (c === 'RATE_LIMITED' ? 'GitHub’s hourly limit' : (WHY[c] || c || 'relay error')) + ').'),
+          FIX[c] || 'Nothing to do if it clears by itself; it is tried again the next time someone who can save has the page open.');
+      } else if (c && FIX[c] && c !== 'REJECTED' && c !== 'TOO_BIG') {
+        window.__mtHealth.set('relay', 'Problem', 'A save did not go through because ' + WHY[c] + '.', FIX[c]);
+      }
+    } catch (x) {}
+  }
   var troubled = false, saidLimit = 0;
-  function problem(e, lost) {
+  function problem(e, lost, bg) {
     status.lastError = (e && (e.code || e.message)) || 'error';
-    if (lost) { note('That did not save (' + ((e && (WHY[e.code] || e.message)) || 'relay error') + '). It has been taken back.', true); return; }
+    behind(e, lost, bg);
+    if (bg) return;                  /* nobody did anything: System Health only */
+    if (lost) {
+      var c = e && e.code;
+      note('That didn’t save, so it has been taken back. ' + (c === 'TOO_BIG' ? 'This part has grown too big to save in one piece — tell Jonna.'
+        : c === 'REJECTED' ? 'You may not have permission to change this.' : 'Try again in a moment; if it keeps happening, tell Jonna.'), true);
+      return;
+    }
     troubled = true;
     if (e && e.code === 'RATE_LIMITED') {
       if (saidLimit === limitUntil) return;
       saidLimit = limitUntil;
       var mins = Math.max(1, Math.round((limitUntil - now()) / 60000));
-      note('GitHub is busy for MISMO\u2019s tools right now. Your change is kept here and will save by itself in about ' +
-        mins + ' minute' + (mins === 1 ? '' : 's') + ' \u2014 keep this tab open.', false);
+      note('Your change is kept here and will save by itself in about ' +
+        mins + ' minute' + (mins === 1 ? '' : 's') + ' — keep this tab open.', false);
       return;
     }
     note(e && (e.status === 401 || e.code === 'SIGNED_OUT')
       ? 'Sign in again to finish saving — nothing is lost.'
-      : 'Not saved yet — trying again. Keep this tab open.', true);
+      : 'Not saved yet — it will try again by itself. Keep this tab open.', false);
   }
   function saved() { if (troubled && !anyPending()) { troubled = false; note('All changes saved.'); } }
 
@@ -3171,11 +3246,18 @@ async function lhqRead(name){
   const r=await fetch(cfg.RELAY_URL+"/elections-hq/data/"+name,{cache:"no-store",headers:{Authorization:"Bearer "+tok}});
   if(!r.ok){
     const t=await r.text().catch(()=>""); let b=null; try{ b=JSON.parse(t); }catch(e){}
-    if(R.isRateLimit&&R.isRateLimit(r.status,b,t)) R.hitLimit(R.resetFrom(b,r));
-    return null;                       /* no access to Leadership HQ: nothing to do */
+    if(R.isRateLimit&&R.isRateLimit(r.status,b,t)){ R.hitLimit(R.resetFrom(b,r)); return null; }
+    /* no access to Leadership HQ: nothing to do. Anything else goes on System Health, never on screen (CN-120) */
+    if(r.status!==401&&r.status!==403) lhqTrouble("Leadership HQ\u2019s "+name+" file could not be read (HTTP "+r.status+((b&&b.error)?", "+b.error:"")+").");
+    return null;
   }
   const j=await r.json().catch(()=>null);
+  if(j&&j.data&&j.data.docs) lhqTrouble(null);
   return (j&&j.data&&j.data.docs)||null;
+}
+function lhqTrouble(what){
+  try{ window.__mtHealth.set("lhq",what?"Warning":null,(what||"")+" Workgroup Leadership keeps the leaders it has until it can be read again.",
+    "Usually clears by itself on the next check (every 30 minutes while someone who can save has the page open). If it stays, check that resources.mismo.org/elections-hq/ opens and its relay key elections-hq answers."); }catch(e){}
 }
 /* the chair(s) and vice-chair(s) on Leadership HQ's roster for each linked group, by group key */
 function lhqLists(L,G){
@@ -3206,12 +3288,13 @@ async function syncLeadersFromLHQ(){
       writes.push({c:"leaders",id:gk,data:{list:v.list,by:"Leadership HQ",at:now,src:LHQ_SRC,lhq:v.lhqName}});
     });
     if(!writes.length) return 0;
-    const okr=await saveMany(writes);
+    const okr=await saveMany(writes,"Leadership from Leadership HQ");
     if(!okr) return 0;
     writes.forEach(w=>LEADERS.set(w.id,{list:w.data.list,by:w.data.by,at:w.data.at,src:w.data.src,lhq:w.data.lhq}));
     renderAll(true);
     return writes.length;
-  }catch(e){ console.warn("Leadership HQ",e); return 0; }
+  }catch(e){ console.warn("Leadership HQ",e);
+    if(!(e&&e.code==="RATE_LIMITED")) lhqTrouble("Leadership HQ\u2019s roster could not be read or copied in ("+((e&&(e.code||e.message))||"error")+")."); return 0; }
   finally{ LHQ_BUSY=false; }
 }
 (function(){ let last=0;
@@ -6184,14 +6267,15 @@ function keyOf(kind,id,data){ return kind==="meetings"?((data&&data.d)||id):id; 
 function dbErr(e){
   const c=(e&&e.code)||"";
   if(e&&e.notQueued&&(c==="OFFLINE"||c==="SIGNED_OUT"))
-    return c==="OFFLINE"?"No connection to the save relay, so that was not saved. Save it again when the connection is back."
+    return c==="OFFLINE"?"You seem to be offline, so that was not saved. Save it again when you\u2019re back online."
       :"Your sign-in has expired, so that was not saved. Sign in again, then save it again.";
-  /* the save relay's own codes, when this copy is hosted on resources.mismo.org */
-  if(c==="TOKEN"||c==="UNKNOWN_PROJECT") return "Saving is not set up correctly for this page yet. Tell Jonna \u2014 trying again will not help.";
-  if(c==="RATE_LIMITED") return "GitHub is busy for MISMO\u2019s tools right now. Your change is kept here and will save by itself in a few minutes \u2014 keep this tab open.";
-  if(c==="GITHUB") return "The save relay could not reach its storage. Nothing was saved. Tell Jonna if it keeps happening.";
-  if(c==="REJECTED") return "The relay refused that change. You may not have permission to log attendance.";
-  if(c==="OFFLINE") return "No connection to the save relay. Your change is still here \u2014 it will go out when the connection is back.";
+  /* the save relay's own codes, when this copy is hosted on resources.mismo.org. Calm, about the
+     person's own save only; what is behind it goes on System Health for Jonna (CN-120) */
+  if(c==="TOKEN"||c==="UNKNOWN_PROJECT") return "That couldn\u2019t be saved right now. Try again later; if it keeps happening, tell Jonna.";
+  if(c==="RATE_LIMITED") return "Your change is kept here and will save by itself in a few minutes \u2014 keep this tab open.";
+  if(c==="GITHUB") return "That couldn\u2019t be saved just now. Try again in a moment; if it keeps happening, tell Jonna.";
+  if(c==="REJECTED") return "That wasn\u2019t saved. You may not have permission to log attendance.";
+  if(c==="OFFLINE") return "You seem to be offline. Your change is still here \u2014 it will go out when the connection is back.";
   if(c==="SIGNED_OUT") return "Your sign-in has expired. Sign in again to finish saving \u2014 nothing is lost.";
   if(c==="TOO_BIG") return "This group has grown too big to save in one piece. Tell Jonna.";
   if(c==="invalid_argument") return "You do not have edit access to this page, so that could not be saved.";
@@ -6247,10 +6331,12 @@ setInterval(()=>{
   n.textContent="Someone else just saved this record. Saving keeps their changes and adds yours.";
   b.insertBefore(n,b.firstChild);
 },3000);
-async function writeBuckets(groupsMap){
-  if(!DB){ toast("Shared data is not available in this view, so nothing was saved.",true); return false; }
+/* `bg`: a label when the page saves on its own (the Leadership HQ copy). Then nothing pops up — no
+   clash question, no toast — and a problem goes on System Health instead (CN-120). */
+async function writeBuckets(groupsMap,bg){
+  if(!DB){ if(!bg) toast("Shared data is not available in this view, so nothing was saved.",true); return false; }
   const paths=[...groupsMap.keys()];
-  const rep=SAVEPROG; let done=0;
+  const rep=bg?null:SAVEPROG; let done=0;
   if(rep) try{ rep(0,paths.length); }catch(e){}
   /* The self-hosted copy commits one file at a time whatever we do, but it groups together
      everything handed to it at once — so asking for all the pieces up front turns scores
@@ -6279,7 +6365,7 @@ async function writeBuckets(groupsMap){
       ctx.clashes.forEach(c=>clashes.push({k:k,c:c}));
       put[k]=v;
     });
-    if(clashes.length&&paneOpen()&&MG){
+    if(clashes.length&&paneOpen()&&MG&&!bg){
       const nm=k=>{ const w=wants[k]||{}; return w.name||(had[k]&&had[k].name)||k; };
       const names=[...new Set(clashes.map(x=>nm(x.k)))];
       const keepMine=MG.ask(names.length===1?"\u201c"+names[0]+"\u201d":"these records",clashes.map(x=>x.c),
@@ -6296,7 +6382,7 @@ async function writeBuckets(groupsMap){
     const body={items:items,updated:new Date().toISOString()};
     const seg=path.split("/");
     if(seg[0]==="meetings"){ const gy=seg[1].split("__"); body.gk=gy[0]; body.year=gy[1]; }
-    await ref.set(body);
+    if(bg&&window.__mtRelay) await ref.set(body,{bg:bg}); else await ref.set(body);
     DBC.set(path,body);
     /* an open panel now starts from what was just saved, not from what it first showed */
     try{ if(PANE_SEEN&&PANE_SEEN.has(path)) PANE_SEEN.set(path,JSON.parse(JSON.stringify(body))); }catch(e){}
@@ -6311,7 +6397,12 @@ async function writeBuckets(groupsMap){
   };
   await Promise.all(Array.from({length:Math.max(1,Math.min(lim,paths.length))},worker));
   if(blended&&window.__mtRelay&&window.__mtRelay.refresh) try{ window.__mtRelay.refresh(); }catch(e){}
-  if(bad){ toast(dbErr(bad),true); return false; }
+  if(bad){
+    if(bg){ try{ window.__mtHealth.set("bg:"+bg,"Problem",bg+": the page\u2019s own save did not go through ("+((bad&&(bad.code||bad.message))||"error")+").",
+      "It is tried again the next time someone who can save has the page open. If it stays, check the save relay is answering."); }catch(e){} }
+    else toast(dbErr(bad),true);
+    return false; }
+  if(bg) try{ window.__mtHealth.clear("bg:"+bg); }catch(e){}
   return true;
 }
 async function saveDoc(kind,id,data){
@@ -6367,11 +6458,11 @@ function savedRec(kind,id,data){
   try{ return seenItem(DBC,bucketOf(kind,id,data),keyOf(kind,id,data))||null; }catch(e){ return null; }
 }
 function keepRest(kind,id,change){ return Object.assign({},savedRec(kind,id)||{},change); }
-async function saveMany(writes){
+async function saveMany(writes,bg){
   const m=new Map();
   writes.forEach(w=>{ const p=bucketOf(w.c,w.id,w.data);
     if(!m.has(p)) m.set(p,{}); m.get(p)[keyOf(w.c,w.id,w.data)]=w.data; });
-  return writeBuckets(m);
+  return writeBuckets(m,bg);
 }
 async function loadShared(){
   if(!DB) return {};
@@ -7264,7 +7355,8 @@ const HELP=[
    '</tbody></table>',
   notes:["<b>Two people saving at once</b> never overwrite each other — the second save is reapplied on top of the first. If the connection drops, the change waits and goes out when it is back. If your sign-in expires, you are asked to sign in again and nothing is lost.",
    "<b>Others’ work appears without a reload</b>: this year’s meetings, people and schedules every 2 minutes (3 when you have been away from the keyboard ten minutes), everything else every 15. Nothing is read while the tab is hidden; it catches up when you come back.",
-   "<b>GitHub’s hourly limit.</b> Every MISMO tool on the save relay shares one GitHub account and its 5,000 calls an hour. If it runs out, the page says your change will save by itself shortly, keeps it, and sends it when GitHub allows again (about 5 minutes). Keep the tab open until it says All changes saved."]},
+   "<b>GitHub’s hourly limit.</b> Every MISMO tool on the save relay shares one GitHub account and its 5,000 calls an hour. If it runs out while you save, the page says your change will save by itself shortly, keeps it, and sends it when GitHub allows again (about 5 minutes). Keep the tab open until it says All changes saved.",
+   "<b>No pop-ups about problems in the background</b> (since November 30, 2026). You only ever hear about your own save, in a calm line. Anything else (GitHub’s hourly limit on background reads, a re-read that did not work, Leadership HQ’s roster that could not be read or copied in, the save relay not set up right) is kept for Jonna on System Health: a quiet line only she sees in Help → When It Stops."]},
  {id:"behind",k:"#14486e",name:"Behind the Scenes",
   lead:"Every piece, what it does and where it lives. For Jonna, and for anyone looking after Meeting Trackers later.",
   html:'<table><thead><tr><th>Piece</th><th>What It Does</th><th>Where It Lives</th></tr></thead><tbody>'+
@@ -7303,6 +7395,7 @@ const HELP=[
    '<tr><td><b>Website schedule not updated</b></td><td>meeting-trackers-data → Actions → Publish Meeting Schedule → Run workflow. Then check meeting-trackers → Actions for the Pages deploy.</td></tr>'+
    '<tr><td><b>Pages deploy stuck on Queued</b></td><td>Cancel the stuck run in meeting-trackers → Actions, then make any small commit (an edit to the README is enough) to start a fresh deploy.</td></tr>'+
    '<tr><td><b>“Not saved yet” here</b></td><td>The connection dropped. Leave the page open; it saves when the connection is back. If asked, sign in again.</td></tr>'+
+   '<tr><td><b>System Health line (Jonna only, top of this topic)</b></td><td>Problems in the background never pop up for staff. Each one is a Problem or Warning line here, with what is wrong, since when and what fixes it. It lists what this open tab has seen; most clear by themselves.</td></tr>'+
    '<tr><td><b>Copies in your Outlook that will not delete</b></td><td>They are in your view only. Remove the shared MISMO Meetings Schedule calendar from your Outlook and add it back.</td></tr>'+
    '</tbody></table>'},
  {id:"faq",k:"#74bfeb",name:"Questions",
@@ -7318,6 +7411,26 @@ const HELP=[
    ["Who do I ask?","Jonna Critchley."]]}
 ];
 let HCUR="start";
+/* System Health (CN-120): shown only to Jonna, as one quiet line at the top of Help → When It Stops,
+   until Meeting Trackers has a System Health page. Nobody else sees it, and there is no nav badge. */
+function isJonna(){
+  try{ const s=window.ResourcesSession&&window.ResourcesSession.current&&window.ResourcesSession.current();
+    return !!(s&&/^jcritchley@/i.test(String(s.email||""))); }catch(e){ return false; }
+}
+function healthLine(){
+  const L=(window.__mtHealth&&window.__mtHealth.list())||[];
+  const d=el("div","hnote");
+  const head=el("b",null,"System Health"); d.appendChild(head);
+  if(!L.length){ d.appendChild(document.createTextNode(" (only you see this): nothing wrong in the background on this tab.")); return d; }
+  d.appendChild(document.createTextNode(" (only you see this): "+L.length+" "+(L.length===1?"line":"lines")+"."));
+  const ul=el("ul","hlist"); ul.style.margin="6px 0 0";
+  L.forEach(h=>{ const li=el("li");
+    li.append(el("b",null,h.level+": "),document.createTextNode(h.what+" Since "+
+      new Date(h.since).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})+". Fix: "+h.fix));
+    ul.appendChild(li); });
+  d.appendChild(ul);
+  return d;
+}
 function renderHelp(root){
   root.appendChild(vhead("Help","How Meeting Trackers works, everything it is connected to, and what drives what. Questions: Jonna Critchley."));
   const grid=el("div","helpgrid"), nav=el("nav","helpnav"), body=el("div","panel helpbody");
@@ -7333,6 +7446,7 @@ function renderHelp(root){
     const t=HELP.find(x=>x.id===HCUR)||HELP[0];
     body.appendChild(el("h2",null,t.name));
     if(t.lead) body.appendChild(el("p","lead",t.lead));
+    if(t.id==="stops"&&isJonna()) body.appendChild(healthLine());
     if(t.flow){ const f=el("div","hflow");
       HFLOW.forEach(r=>{ const row=el("div","hrow"); row.style.setProperty("--k",r.k);
         const h=el("b"); h.append(el("i"),document.createTextNode(r.name)); row.appendChild(h);
