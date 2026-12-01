@@ -1,6 +1,6 @@
 {
   "note": "What each MISMO workgroup is working on, from its latest posted meeting agenda. Shown in the What We Are Working On Now boxes on the workgroup pages. Refreshed weekly, automatically.",
-  "updated": "2026-11-29",
+  "updated": "2026-12-01",
   "groups": {
     "digital-interoperability": {
       "date": "2026-11-12",
@@ -263,22 +263,22 @@
       ]
     },
     "origination": {
-      "date": "2026-11-04",
+      "date": "2026-12-02",
       "items": [
         [
           "Under Review",
           "Revised LE Mapping Spec",
-          "The revised Loan Estimate mapping spec and VA Form 26-1805 mapping are pending comment."
-        ],
-        [
-          "New",
-          "UCD Enumerations Work Request",
-          "Discussing a new work request for reference model maintenance of UCD-related enumerations."
+          "The revised Loan Estimate mapping is open for comment, and the comment period ends December 3."
         ],
         [
           "Up Next",
-          "Winter Summit Planning",
-          "Brainstorming topics for the group's Winter Summit session."
+          "Winter Summit Agenda Materials",
+          "The group will review and confirm its agenda materials for the MISMO Winter Summit session on January 13."
+        ],
+        [
+          "Ongoing",
+          "LADE DWG Update",
+          "The group will hear an update from the LADE design workgroup."
         ]
       ]
     },
@@ -303,22 +303,22 @@
       ]
     },
     "housing-counseling": {
-      "date": "2026-10-28",
+      "date": "2026-12-02",
       "items": [
         [
           "In Progress",
-          "Intake Specification",
-          "Gathering feedback on the intake specification and the intake form."
+          "Intake Specification Feedback",
+          "Gathering feedback on the housing counseling intake specification and the intake form."
         ],
         [
-          "New",
-          "Mortgage Tech Stack Collaboration",
-          "Helping the TIE CoP map the technology resources housing counselors use."
+          "Up Next",
+          "Housing Counseling Dataset Webinar",
+          "Planning a webinar on the Housing Counseling Dataset and how agencies and vendors can adopt it."
         ],
         [
-          "In Progress",
-          "Housing Counseling Dataset Adoption",
-          "Reviewing the adoption matrix and planning a webinar."
+          "Up Next",
+          "Winter Summit Planning",
+          "Preparing the workgroup's session for the MISMO Winter Summit, January 11 to 14 in New Orleans."
         ]
       ]
     },
@@ -333,7 +333,7 @@
         [
           "New",
           "FHA Credit Scoring Models",
-          "Discussing FHA\u2019s implementation of new credit scoring models."
+          "Discussing FHA’s implementation of new credit scoring models."
         ],
         [
           "In Progress",
@@ -443,22 +443,22 @@
       ]
     },
     "secondary": {
-      "date": "2026-11-17",
+      "date": "2026-12-01",
       "items": [
         [
           "In Progress",
           "Commitment Dataset Mapping Review",
-          "Down to the last few fields, answering mapping questions and working through feedback."
+          "The group is down to the last few fields and is answering mapping questions and working through submitted feedback."
         ],
         [
           "In Progress",
           "Commitment Dataset Use Cases",
-          "Reviewing the use cases drafted at the Spring Summit."
+          "Use cases drafted at the Spring Summit still need review with members who did not attend."
         ],
         [
           "In Progress",
-          "Adoption Webinar",
-          "Refocusing the group's webinar on work product adoption."
+          "Adoption Outreach and Webinar",
+          "The webinar now focuses on work product adoption, alongside an outreach message with Marketing and a LinkedIn meeting reminder."
         ]
       ]
     },
@@ -468,7 +468,7 @@
         [
           "In Progress",
           "DG&M Framework Update",
-          "Revising the framework\u2019s templates and artifacts, with changes to be reviewed on December 16."
+          "Revising the framework’s templates and artifacts, with changes to be reviewed on December 16."
         ],
         [
           "Up Next",
@@ -563,22 +563,22 @@
       ]
     },
     "mi-claim-submission": {
-      "date": "2026-11-17",
+      "date": "2026-12-01",
       "items": [
         [
           "Working Session",
-          "JSON MI Claim API iGuide",
-          "Gathering final feedback on the MISMO 3.6.0 JSON API iGuide, schema validation files and sample JSON files."
-        ],
-        [
-          "Up Next",
-          "Move to Information Management",
-          "Confirming reference model questions and voting on moving the work product to IM."
+          "JSON MI Claim API iGuide and Radian Feedback",
+          "Reviewing Radian feedback on the MISMO 3.6.0 JSON MI Claim Submission API iGuide, schema validation files and sample JSON files."
         ],
         [
           "In Progress",
-          "Freddie Mac Enumeration Feedback",
-          "Reviewing Freddie Mac feedback on enumerations and missing X12 sort IDs."
+          "Conditionality for Insured and Payee Parties",
+          "Deciding whether the Insured Party and Payee Party are required only when the investor is a non-GSE."
+        ],
+        [
+          "In Progress",
+          "New Foreclosure and Deed in Lieu Data Points",
+          "Considering a Ratification Date Expired enumeration for Foreclosure Action Type and a conditional Deed in Lieu Signed Date."
         ]
       ]
     },
@@ -688,7 +688,7 @@
         [
           "Up Next",
           "MISMO Winter Summit",
-          "Planning the group\u2019s Winter Summit session."
+          "Planning the group’s Winter Summit session."
         ]
       ]
     }
