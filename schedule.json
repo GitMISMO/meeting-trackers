@@ -59,7 +59,10 @@
       "day": "Friday",
       "cadence": "1st & 3rd Friday",
       "time": "10–11am ET",
-      "join": "https://mba-org.zoom.us/j/85418710620"
+      "join": "https://mba-org.zoom.us/j/85418710620",
+      "cancelled": [
+        "2027-01-01"
+      ]
     },
     {
       "name": "Commercial and Other Real Estate Digital Notes DWG",
