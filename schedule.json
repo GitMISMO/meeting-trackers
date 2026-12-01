@@ -1,6 +1,6 @@
 {
   "note": "Public meeting schedule for the MISMO website. Maintained in MISMO’s meeting tracker and published automatically.",
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "groups": [
     {
       "name": "AI Governance Forum",
@@ -43,10 +43,7 @@
       "day": "Monday",
       "cadence": "Every Monday",
       "time": "4–5pm ET",
-      "join": "https://mba-org.zoom.us/j/86553707201",
-      "cancelled": [
-        "2026-11-30"
-      ]
+      "join": "https://mba-org.zoom.us/j/86553707201"
     },
     {
       "name": "Business Glossary COP",
