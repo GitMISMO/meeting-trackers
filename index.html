@@ -3601,6 +3601,9 @@ box.appendChild(sect("Who Attends Most",ppl.size,()=>barList(
       const iFac=fld("Facilitator",inp("text",facOf(gk),"Who runs this group"));
       const iSt =fld("Status",sel([["0","Active"],["h","On Hold"],["1","Archived"]],
         g.archived?"1":g.hold?"h":"0"));
+      /* the kind of group, chosen when it was added and changed here (Jonna, Dec 2, 2026) */
+      const tyOpts=GTYPES.map(x=>[x,x]); if(g.type&&GTYPES.indexOf(g.type)<0) tyOpts.push([g.type,g.type]);
+      const iTy =fld("Type",sel(tyOpts,g.type||"Other"));
       const iDay=fld("Meeting Day",sel([["","\u2014 Not Scheduled \u2014"],["Monday","Monday"],["Tuesday","Tuesday"],
         ["Wednesday","Wednesday"],["Thursday","Thursday"],["Friday","Friday"]],
         sc.day||(sc.rule&&sc.rule.dow!=null?DAYS[sc.rule.dow]:"")||""));
@@ -3760,7 +3763,7 @@ box.appendChild(sect("Who Attends Most",ppl.size,()=>barList(
         /* MISMO Facilitators on a regular meeting: who made that call, and when */
         const licWhy=(iLic.value===ZOOM_ONEOFF&&ov.checked)
           ?((sc.lic===ZOOM_ONEOFF&&sc.licWhy)?sc.licWhy:{by:whoAmI(),at:todayISO()}):null;
-        const writes=[{c:"groups",id:gk,data:{name:g.name,type:g.type,
+        const writes=[{c:"groups",id:gk,data:{name:g.name,type:iTy.value||g.type,
           facilitator:iFac.value.trim(),archived:iSt.value==="1",hold:iSt.value==="h"}}];
         const upd=todayISO(), updBy=whoAmI();
         if(r) writes.push({c:"sched",id:gk,data:{fac:iFac.value.trim(),day:iDay.value,
@@ -3776,7 +3779,7 @@ box.appendChild(sect("Who Attends Most",ppl.size,()=>barList(
         const okr=await saveMany(writes);
         sv.disabled=false;
         if(!okr) return;
-        g.facilitator=iFac.value.trim(); g.archived=iSt.value==="1"; g.hold=iSt.value==="h";
+        g.facilitator=iFac.value.trim(); g.archived=iSt.value==="1"; g.hold=iSt.value==="h"; g.type=iTy.value||g.type;
         if(r) M.sched[gk]=Object.assign({},M.sched[gk]||{},{fac:g.facilitator,day:iDay.value,st:iFrom.value||"",en:iTo.value||"",
           time:t,cadence:cadenceText(r,iDay.value),zoom:iZoom.value.trim(),lic:iLic.value,upd:upd,updBy:updBy,
           status:"Active",rule:r,licWhy:licWhy});
@@ -7274,6 +7277,7 @@ const HELP=[
   html:'<table><thead><tr><th>Field</th><th>What It Drives</th></tr></thead><tbody>'+
    '<tr><td><b>Facilitator</b></td><td>The Facilitator line in the Outlook invite, and whose card the group sits on.</td></tr>'+
    '<tr><td><b>Status</b></td><td>Active, On Hold or Archived. Only Active groups have meetings on Outlook and the website.</td></tr>'+
+   '<tr><td><b>Type</b></td><td>What kind of group it is (Development Workgroup, Community of Practice, Task Force, Business Domain, Area of Focus and so on). It sorts the group in Stats and the Groups list; it doesn\u2019t change the calendar or the website.</td></tr>'+
    '<tr><td><b>Meeting Day</b> and <b>How Often</b></td><td>Every Week, or the weeks of the month it meets (1st and 3rd, say). Each week becomes its own Outlook series.</td></tr>'+
    '<tr><td><b>Starts (ET)</b> and <b>Ends (ET)</b></td><td>The meeting time. Always Eastern, the way the Zoom schedule keeps them.</td></tr>'+
    '<tr><td><b>Zoom Link</b></td><td>The invite’s location and the website’s join link.</td></tr>'+
