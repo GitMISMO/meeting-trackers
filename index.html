@@ -2655,7 +2655,7 @@ function renderOverview(root){
 }
 
 const GTYPES=["Development Workgroup","Community of Practice","Forum","Workgroup",
-  "Governance","Workshop","Other"];
+  "Governance","Task Force","Business Domain","Area of Focus","Workshop","Other"];   /* Task Force, Business Domain, Area of Focus: Jonna, Dec 2, 2026 */
 /* A new workgroup starts here: a name, what kind it is, and who runs it. Its day, time,
    cadence and Zoom link are set afterwards in Meeting Schedule and Settings. */
 function newGroupPane(){
@@ -6537,8 +6537,10 @@ function renderStats(root){
     barList(cats.map(([c,v],i)=>({label:c,value:v,color:ramp(i,cats.length),
       go:()=>goStat("co",()=>{ const e2=$("#f-ccat"); if(e2){ e2.value=c; renderCompanyList(); } },true)})),{labelWidth:"230px"})));
 
-  const TYPE_ORDER=["Community of Practice","Development Workgroup","Workgroup","Governance","Forum","Workshop","Other"];
-  const types=TYPE_ORDER.filter(x=>S.bytype.has(x)).map(x=>[x,S.bytype.get(x)]);
+  const TYPE_ORDER=["Community of Practice","Development Workgroup","Workgroup","Governance","Task Force","Business Domain","Area of Focus","Forum","Workshop","Other"];
+  /* any other type on file still shows, after these */
+  const types=TYPE_ORDER.concat([...S.bytype.keys()].filter(x=>TYPE_ORDER.indexOf(x)<0).sort())
+    .filter(x=>S.bytype.has(x)).map(x=>[x,S.bytype.get(x)]);
   root.appendChild(panel("Attendance by Group Type",
     "How participation splits across Communities of Practice, Development Workgroups and the rest.",
     mixBar(types.map(([k,v],i)=>({label:k,value:v,color:sc(i),
