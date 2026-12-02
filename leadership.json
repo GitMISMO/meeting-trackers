@@ -3,6 +3,21 @@
   "updated": "2026-12-02",
   "groups": [
     {
+      "name": "AI Governance Forum",
+      "leaders": [
+        {
+          "role": "Co-Chair",
+          "name": "Cindy Patterson",
+          "company": "Pulte Financial Services"
+        },
+        {
+          "role": "Co-Chair",
+          "name": "Linna Zhu",
+          "company": "Urban Institute"
+        }
+      ]
+    },
+    {
       "name": "API COP",
       "leaders": [
         {
