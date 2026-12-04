@@ -137,7 +137,10 @@
       "day": "Wednesday",
       "cadence": "4th Wednesday",
       "time": "3–4pm ET",
-      "join": "https://mba-org.zoom.us/j/85930714859"
+      "join": "https://mba-org.zoom.us/j/85930714859",
+      "cancelled": [
+        "2026-12-23"
+      ]
     },
     {
       "name": "Information Management",
