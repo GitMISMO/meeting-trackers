@@ -148,7 +148,10 @@
       "day": "Monday",
       "cadence": "Every Monday",
       "time": "2–3pm ET",
-      "join": "https://mba-org.zoom.us/j/83911697957"
+      "join": "https://mba-org.zoom.us/j/83911697957",
+      "cancelled": [
+        "2026-12-28"
+      ]
     },
     {
       "name": "Loan Application Data Exchange DWG",
