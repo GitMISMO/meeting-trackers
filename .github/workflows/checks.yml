@@ -1,0 +1,89 @@
+# Checks every change to Meeting Trackers, and publishes resources.mismo.org/meeting-trackers/ only when every check
+# passes (CN-233, Dec 6, 2026; To Rock Solid tracker-gate, like the Assessor Portal). GitHub Pages' source is GitHub
+# Actions: a change that fails a check is not published, and the live page stays as it was until a change passes.
+# That includes the schedule and calendar files the Publish Schedule workflow in meeting-trackers-data pushes here.
+# The checks are tools/check.mjs (the page safety list, valid code and files, no secrets, and the page opened in a
+# headless browser on made-up records through a stand-in relay that never saves). A red X on a commit means a check
+# failed; the run's log says which. Rolling back: revert the commit on main and this workflow republishes.
+name: Checks and Publish
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the headless browser
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.48.2
+          npx playwright install --with-deps chromium
+      - name: Run the checks
+        run: node tools/check.mjs
+
+  # Publish only after every check passed, and only from main. Packaging and publishing are two separate jobs, as in
+  # GitHub's own Pages workflow. If Pages' source is ever set back to "Deploy from a branch", GitHub publishes every
+  # push to main by itself (no gate) and these jobs are skipped with a warning rather than failing.
+  pages-source:
+    needs: checks
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: read
+    outputs:
+      type: ${{ steps.src.outputs.type }}
+    steps:
+      - id: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t=$(gh api repos/${{ github.repository }}/pages --jq .build_type || echo unknown)
+          echo "type=$t" >> "$GITHUB_OUTPUT"
+          [ "$t" = workflow ] || echo "::warning::GitHub Pages' source is '$t', not GitHub Actions: GitHub publishes every push to main itself, so the checks don't hold anything back. Set Settings > Pages > Source to GitHub Actions (CN-233)."
+
+  package:
+    needs: pages-source
+    if: ${{ needs.pages-source.outputs.type == 'workflow' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leave out what the page does not need (the checks and this workflow stay in the repository)
+        run: rm -rf .git .github tools node_modules .gitignore
+      - name: Package the page exactly as it is in the repository
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -13,6 +13,8 @@ Hosted the same way as the Sponsorship Prospectus and Summit HQ: GitHub Pages on
 | `index.html` | The whole application, plus the block at the top that connects it to the save relay. No build step, nothing to install. |
 | `vendor/xlsx.min.js` | SheetJS, used only to read TrackPod summit exports in the browser. |
 | `.nojekyll` | Stops GitHub Pages running Jekyll over the files. Required. |
+| `tools/check.mjs`, `.github/workflows/checks.yml` | The checks, and the workflow that publishes only when they pass (see `DEVELOPING.md`). |
+| `DEVELOPING.md`, `CHANGELOG.md` | How to change and publish the page; one line per change people would notice. |
 
 **This repository holds no attendance data.** The imported history — 48,338 records naming 2,300
 people and the companies they come from — is member information, so it lives in the private
@@ -103,12 +105,15 @@ name via `ResourcesSession.current()`. No extra relay route is needed.
 
 ## Deploying
 
-1. Put these files at the root of the repository.
-2. **Settings → Pages**, source **Deploy from a branch**, branch `main`, folder `/ (root)`.
-3. Add the custom domain if this repo is the one serving `resources.mismo.org`, and keep
-   `.nojekyll` in place.
+Push to `main`; the **Checks and Publish** workflow (`.github/workflows/checks.yml`) runs `tools/check.mjs` and puts
+the page live only if every check passes (CN-233, Dec 6, 2026). GitHub Pages' source is **GitHub Actions**, so a
+change that fails a check never reaches resources.mismo.org. The same goes for the schedule and calendar files the
+Publish Schedule workflow in meeting-trackers-data pushes here. To roll back, revert the commit on `main`.
 
-There is no build step. Editing `index.html` and pushing is the whole deployment.
+The page carries a **page safety list** (Content-Security-Policy) straight after `<meta charset>`: the only places it
+may load code, styles and fonts from (this site and Google Fonts) and send data to (this site and the save relay).
+Each inline script block is named by its hash, so after changing one run `node tools/check.mjs --hashes`.
+See `DEVELOPING.md`.
 
 ## Refreshing the Baseline
 

@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pLZZl4x4LM2XawXw7KjBAEV15hTIR8cpNqPvGMS3p3c=' 'sha256-H3ldjoDe6IGLIOhHcBjiMFYp9t9LcNkjA7aGWIzpxA4=' 'sha256-4/Kze9eecaIy6xTyaH2goYBHzkvbUiGFiwIo8VN9w/c=' 'sha256-+NY0vUJP3QNt5pJIuGf4aZ6qz0CTCH/G8MN8IYCTKuE=' 'sha256-ifYuUX/AzKiu1UXofoEPt9vMo/pqNS23PSTzuBxbOvk=' 'sha256-usRCZFETg+OHRWHGyTvv1+qC4o9s8gGKVle3SzpMXIQ=' 'sha256-2zrCDG0GFk1Osuh+kVjdO+tA/GqKS/BXihM4vX/eRus=' 'sha256-CalkjLZT8bk/jtY8Uq4VEIYGnci9KqnOCUtVYQVd+jQ=' 'sha256-IzTyDcSbHiMJUdvPK1MKmCRIOHvK3G00fIrf+nBm4pw=' 'sha256-UMiZTiQr0FF55ddnk1Z5lOwLZaLuS6v607IsXWuuzbo=' 'sha256-DoitxwpYKlMHBhWZKnBGjV6oqnSruj7pZvoywzaRddI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<!-- The page safety list (Content-Security-Policy, CN-233): the only places this page may load code, styles, fonts and
+     pictures from (this site, Google Fonts) and the only place it may send data to (this site and the save relay).
+     Each inline script block is named by its hash, so a script slipped into the page cannot run: after changing one,
+     run `node tools/check.mjs --hashes`. tools/check.mjs fails if the list is missing or blocks something the page uses. -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>MISMO Meeting Trackers</title>
 <link rel="icon" type="image/png" sizes="48x48" href="https://resources.mismo.org/assets/favicon-48x48.png">
@@ -7345,7 +7350,7 @@ const HELP=[
   lead:"The public meeting schedule and the calendar files people subscribe to are built from the same tracker data, by a second GitHub Action called Publish Meeting Schedule.",
   steps:[["When It Runs","On every save of a group’s settings or status, on every meeting marked Cancelled, and once every morning as a safety net."],
    ["What It Builds","schedule.json for the website, mismo-meetings.ics with every group, and one calendar file per group in the calendars folder."],
-   ["Where It Goes","Into the public meeting-trackers repository, under the name MISMO Schedule Publisher. GitHub Pages then puts it live at resources.mismo.org/meeting-trackers."],
+   ["Where It Goes","Into the public meeting-trackers repository, under the name MISMO Schedule Publisher. The Checks and Publish workflow there checks the page and the files first and only then puts them live at resources.mismo.org/meeting-trackers (since December 6, 2026)."],
    ["What Is Public","Six fields: name, topic, day, cadence, time and the join link, plus upcoming Cancelled dates. Since November 22, 2026 also leadership.json: each group\u2019s chairs and vice-chairs, name and company only, for the website\u2019s Who Leads It cards. Facilitators, Zoom logins and attendance never leave the private data."]],
   notes:["<b>Topics</b> (Governance, Artificial Intelligence and so on) come from the domains list kept in the private data. A group with no topic there keeps the one already live.",
    "<b>Groups that meet on two weeks of the month</b> (1st &amp; 3rd Tuesday and so on) get one repeating event per week in the calendar files, because Outlook refuses a file that puts two week numbers in one repeat. The file names, the cadence wording and the website links are unchanged (since December 2, 2026). Anyone who imported a copy before keeps the old event until they remove it; subscribed calendars catch up on their next refresh."]},
@@ -7368,6 +7373,7 @@ const HELP=[
   lead:"Every piece, what it does and where it lives. For Jonna, and for anyone looking after Meeting Trackers later.",
   html:'<table><thead><tr><th>Piece</th><th>What It Does</th><th>Where It Lives</th></tr></thead><tbody>'+
    '<tr><td><b>Meeting Trackers</b></td><td>This page. One file, no build step.</td><td>GitHub: GitMISMO/meeting-trackers, index.html, served by GitHub Pages at resources.mismo.org/meeting-trackers.</td></tr>'+
+   '<tr><td><b>Checks and Publish</b></td><td>On every change to the page or the published files, runs the checks and only then puts them live; if a check fails nothing goes live and the page stays as it was. The checks: the page safety list (the only places the page may load code from and send data to: this site, Google Fonts and the save relay), valid code and files, no keys or passwords, and the page opened in a test browser on made-up records that never saves. Since December 6, 2026.</td><td>meeting-trackers: .github/workflows/checks.yml and tools/check.mjs. Actions tab, Checks and Publish.</td></tr>'+
    '<tr><td><b>Sign-in</b></td><td>The shared resources.mismo.org sign-in. Edit access is what lets someone save.</td><td>The resources.mismo.org sign-in, project meeting-trackers.</td></tr>'+
    '<tr><td><b>Save relay</b></td><td>Writes each save into the private data as a commit named “Update … dashboard data (saved by …)”.</td><td>Perry’s relay on AWS, project key meeting-trackers.</td></tr>'+
    '<tr><td><b>Tracker data</b></td><td>Every file listed under Saving and Your Data.</td><td>GitHub: GitMISMO/meeting-trackers-data (private), data folder.</td></tr>'+
@@ -7399,8 +7405,8 @@ const HELP=[
    '<tr><td><b>“Could not read its meeting times”</b></td><td>Set Starts (ET) and Ends (ET) in Meeting Schedule and Settings and save. The calendar is left alone until then.</td></tr>'+
    '<tr><td><b>Duplicate or blank invites</b></td><td>Resend that group. Series that have not started are deleted, and series with no details are removed.</td></tr>'+
    '<tr><td><b>Calendar flow failing in Power Automate</b></td><td>Usually the Outlook connection needs signing in again. Fix the connection on the flow, then resend all.</td></tr>'+
-   '<tr><td><b>Website schedule not updated</b></td><td>meeting-trackers-data → Actions → Publish Meeting Schedule → Run workflow. Then check meeting-trackers → Actions for the Pages deploy.</td></tr>'+
-   '<tr><td><b>Pages deploy stuck on Queued</b></td><td>Cancel the stuck run in meeting-trackers → Actions, then make any small commit (an edit to the README is enough) to start a fresh deploy.</td></tr>'+
+   '<tr><td><b>Website schedule not updated</b></td><td>meeting-trackers-data → Actions → Publish Meeting Schedule → Run workflow. Then check meeting-trackers → Actions → Checks and Publish. A red run means a check failed and nothing went live: its log names the check.</td></tr>'+
+   '<tr><td><b>Publish stuck on Queued</b></td><td>Cancel the stuck run in meeting-trackers → Actions, then select Checks and Publish → Run workflow to start a fresh one.</td></tr>'+
    '<tr><td><b>“Not saved yet” here</b></td><td>The connection dropped. Leave the page open; it saves when the connection is back. If asked, sign in again.</td></tr>'+
    '<tr><td><b>System Health line (Jonna only, top of this topic)</b></td><td>Problems in the background never pop up for staff. Each one is a Problem or Warning line here, with what is wrong, since when and what fixes it. It lists what this open tab has seen; most clear by themselves.</td></tr>'+
    '<tr><td><b>Copies in your Outlook that will not delete</b></td><td>They are in your view only. Remove the shared MISMO Meetings Schedule calendar from your Outlook and add it back.</td></tr>'+
