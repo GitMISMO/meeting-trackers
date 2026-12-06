@@ -37,16 +37,12 @@ had to change.
 - **Sign-in:** the shared resources.mismo.org sign-in (`/assets/session.js`), gated on
   `requireAccess('meeting-trackers')`
 
-### Before It Can Save — One Setup Step
+### Setup (Done)
 
-The relay has to be told about this tool. Until it is, every call comes back `UNKNOWN_PROJECT` and
-the page says saving is not set up yet. Perry needs to:
-
-1. Create the private repository `GitMISMO/meeting-trackers-data`.
-2. Register the project key `meeting-trackers` on the relay, pointing at it.
-3. Give the facilitators the role that lets them write to it.
-
-Nothing in this repository changes when that happens — the page starts saving on the next reload.
+The relay knows this tool: the private repository `GitMISMO/meeting-trackers-data` exists, the project key
+`meeting-trackers` points at it, and People & Access gives facilitators Edit, staff View and administrators
+everything. The relay has been run by Jonna since Dec 2, 2026 (Perry before). If it ever answers
+`UNKNOWN_PROJECT`, the page says saving is not set up and puts it on System Health.
 
 ### How Documents Are Filed
 
@@ -94,7 +90,8 @@ year of one workgroup is a few kilobytes — far inside the relay's 1 MB-a-save 
   Everything else goes on **System Health** as a Problem or Warning line (what is wrong, since when,
   what fixes it): GitHub's hourly limit, a background re-read that failed, Leadership HQ's roster
   that could not be read or copied in (that sync's own saves never toast or ask a question), and a
-  relay that is not set up right. There is no System Health page yet, so it shows only to Jonna (her
+  relay that is not set up right, and any saved file over 700 KB, 70% of the relay's 1 MB limit (CN-285; the
+  daily Storage Watch job in meeting-trackers-data fails on it too). There is no System Health page yet, so it shows only to Jonna (her
   signed-in email), as one quiet line at the top of Help → When It Stops; no nav badge. It lists what
   that open tab has seen. Checked by `test/background-problems.mjs` in meeting-trackers-data.
 

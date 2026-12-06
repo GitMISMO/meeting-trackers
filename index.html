@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pLZZl4x4LM2XawXw7KjBAEV15hTIR8cpNqPvGMS3p3c=' 'sha256-H3ldjoDe6IGLIOhHcBjiMFYp9t9LcNkjA7aGWIzpxA4=' 'sha256-4/Kze9eecaIy6xTyaH2goYBHzkvbUiGFiwIo8VN9w/c=' 'sha256-+NY0vUJP3QNt5pJIuGf4aZ6qz0CTCH/G8MN8IYCTKuE=' 'sha256-ifYuUX/AzKiu1UXofoEPt9vMo/pqNS23PSTzuBxbOvk=' 'sha256-usRCZFETg+OHRWHGyTvv1+qC4o9s8gGKVle3SzpMXIQ=' 'sha256-2zrCDG0GFk1Osuh+kVjdO+tA/GqKS/BXihM4vX/eRus=' 'sha256-CalkjLZT8bk/jtY8Uq4VEIYGnci9KqnOCUtVYQVd+jQ=' 'sha256-IzTyDcSbHiMJUdvPK1MKmCRIOHvK3G00fIrf+nBm4pw=' 'sha256-UMiZTiQr0FF55ddnk1Z5lOwLZaLuS6v607IsXWuuzbo=' 'sha256-DoitxwpYKlMHBhWZKnBGjV6oqnSruj7pZvoywzaRddI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pLZZl4x4LM2XawXw7KjBAEV15hTIR8cpNqPvGMS3p3c=' 'sha256-+KEVzNixzl45+TbTQ48ca4P01ldD++BgBKAFAdvOc04=' 'sha256-l1zaur/qbeXzB98m+DN1ifqZmJqyZoH3FPIqBGu3MRM=' 'sha256-+NY0vUJP3QNt5pJIuGf4aZ6qz0CTCH/G8MN8IYCTKuE=' 'sha256-ifYuUX/AzKiu1UXofoEPt9vMo/pqNS23PSTzuBxbOvk=' 'sha256-usRCZFETg+OHRWHGyTvv1+qC4o9s8gGKVle3SzpMXIQ=' 'sha256-2zrCDG0GFk1Osuh+kVjdO+tA/GqKS/BXihM4vX/eRus=' 'sha256-CalkjLZT8bk/jtY8Uq4VEIYGnci9KqnOCUtVYQVd+jQ=' 'sha256-IzTyDcSbHiMJUdvPK1MKmCRIOHvK3G00fIrf+nBm4pw=' 'sha256-UMiZTiQr0FF55ddnk1Z5lOwLZaLuS6v607IsXWuuzbo=' 'sha256-qtdDeQb/V6KRciqEXgRU1xtqo6SvDgEvgODDWuoVCFc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
 <!-- The page safety list (Content-Security-Policy, CN-233): the only places this page may load code, styles, fonts and
      pictures from (this site, Google Fonts) and the only place it may send data to (this site and the save relay).
      Each inline script block is named by its hash, so a script slipped into the page cannot run: after changing one,
@@ -86,7 +86,7 @@ img{max-width:100%}
 <script>
 /* System Health (CN-120, Jonna, November 30, 2026): problems in the background (GitHub's hourly
    limit, a background re-read that failed, Leadership HQ's roster that could not be read or copied
-   in, a relay that is not set up right) never pop up for staff. They are kept here, one line per
+   in, a relay that is not set up right, a saved file over 70% of the relay's 1 MB limit) never pop up for staff. They are kept here, one line per
    problem with what is wrong, since when and what fixes it, and shown only to Jonna, as one quiet
    line in Help → When It Stops (Meeting Trackers has no System Health page or Settings yet).
    A person's own save still gets a calm line about that save, never naming jobs, feeds or flows. */
@@ -462,6 +462,7 @@ window.__mtHealth = window.__mtHealth || (function () {
   function load(f) {
     if (f.loading) return f.loading;
     f.loading = net('GET', f.name).then(function (b) {
+      sizeWatch(f.name, b && b.data);
       return { content: normalise(f, b && b.data), sha: b.sha || null };
     }, function (e) {
       /* the relay answers a missing file with {data:null}; a 404 means something else is
@@ -478,6 +479,19 @@ window.__mtHealth = window.__mtHealth || (function () {
     return f.loading;
   }
   function ensure(f) { return f.loaded ? Promise.resolve(f) : load(f); }
+  /* Storage watch (CN-285, Jonna, Dec 6, 2026): every file read is measured against 70% of the relay's 1 MB
+     limit (716,800 bytes). One over it shows on System Health (only Jonna sees it, never a pop-up); the daily
+     Storage Watch job in meeting-trackers-data fails on it too, so the Failure Watcher picks it up. */
+  var SIZE_WATCH = 716800;
+  function sizeWatch(name, data) {
+    try {
+      var n = data == null ? 0 : new TextEncoder().encode(JSON.stringify(data)).length;
+      if (n > SIZE_WATCH && window.__mtHealth) window.__mtHealth.set('size:' + name, 'Warning', 'The saved file \u201c' + name +
+        '\u201d is ' + Math.round(n / 1024) + ' KB, over 70% of the save relay\u2019s 1 MB limit (700 KB).',
+        'Split the file (for example one file per year or month) before it reaches 1 MB, when saves to it would stop.');
+      else if (window.__mtHealth) window.__mtHealth.set('size:' + name, null);
+    } catch (e) { /* measuring never stops a read */ }
+  }
 
   /* Each change is laid over the copy it is applied to (November 5, 2026): `op.base` is the
      document as this page had it when the change was made, so only what was changed here is
@@ -961,8 +975,8 @@ window.__mtHealth = window.__mtHealth || (function () {
   var WHY = { TOO_BIG: 'this part has grown too big to save in one piece',
     REJECTED: 'the save relay refused the change', TOKEN: 'the save relay is not set up right',
     GITHUB: 'the save relay could not reach GitHub', UNKNOWN_PROJECT: 'the save relay does not know Meeting Trackers yet' };
-  var FIX = { TOKEN: 'The relay’s GitHub key for meeting-trackers needs renewing (Perry).',
-    UNKNOWN_PROJECT: 'Register the project key meeting-trackers on the save relay (Perry).',
+  var FIX = { TOKEN: 'The relay’s GitHub key for meeting-trackers needs renewing (Jonna runs the save relay).',
+    UNKNOWN_PROJECT: 'Register the project key meeting-trackers on the save relay (Jonna runs it).',
     GITHUB: 'Usually GitHub itself: check githubstatus.com. Saves wait and go out once it answers.',
     TOO_BIG: 'That group-year file is near the relay’s 1 MB limit; it needs splitting (README, How Documents Are Filed).',
     REJECTED: 'Check the person’s access in People & Access (facilitators Edit).' };
@@ -7235,7 +7249,7 @@ const HFLOW=[
     ["Website and Subscribers","resources.mismo.org/meeting-trackers — six public fields, plus each group\u2019s chairs and vice-chairs"]]},
   {k:"#1baf7a",name:"Attendance",boxes:[
     ["Log Attendance and Uploads","Rosters ticked in the room, TrackPod summit exports, membership lists"],
-    ["Tracker Data","One file per group per year, through Perry's save relay"],
+    ["Tracker Data","One file per group per year, through MISMO's save relay"],
     ["Stats, Drill-Downs and Issues","This page, for any date range"],
     ["Member 360","The attendance figures in the Activity Snapshot"]]},
   {k:"#eda100",name:"Company Categories",boxes:[
@@ -7355,7 +7369,7 @@ const HELP=[
   notes:["<b>Topics</b> (Governance, Artificial Intelligence and so on) come from the domains list kept in the private data. A group with no topic there keeps the one already live.",
    "<b>Groups that meet on two weeks of the month</b> (1st &amp; 3rd Tuesday and so on) get one repeating event per week in the calendar files, because Outlook refuses a file that puts two week numbers in one repeat. The file names, the cadence wording and the website links are unchanged (since December 2, 2026). Anyone who imported a copy before keeps the old event until they remove it; subscribed calendars catch up on their next refresh."]},
  {id:"data",k:"#9fb3c8",name:"Saving and Your Data",
-  lead:"Everything saved here goes through Perry’s save relay into the private GitHub repository meeting-trackers-data. The public page holds no member information.",
+  lead:"Everything saved here goes through MISMO’s save relay (run by Jonna) into the private GitHub repository meeting-trackers-data. The public page holds no member information.",
   html:'<table><thead><tr><th>File</th><th>Holds</th></tr></thead><tbody>'+
    '<tr><td><b>sched</b></td><td>Each group’s schedule: day, times, weeks, Zoom link and account, who last updated it. Saving this starts Calendar Sync and Publish Meeting Schedule.</td></tr>'+
    '<tr><td><b>groups</b></td><td>Names, status (Active, On Hold, Archived) and facilitators. Saving this starts both Actions too.</td></tr>'+
@@ -7368,14 +7382,14 @@ const HELP=[
   notes:["<b>Two people saving at once</b> never overwrite each other — the second save is reapplied on top of the first. If the connection drops, the change waits and goes out when it is back. If your sign-in expires, you are asked to sign in again and nothing is lost.",
    "<b>Others’ work appears without a reload</b>: this year’s meetings, people and schedules every 2 minutes (3 when you have been away from the keyboard ten minutes), everything else every 15. Nothing is read while the tab is hidden; it catches up when you come back.",
    "<b>GitHub’s hourly limit.</b> Every MISMO tool on the save relay shares one GitHub account and its 5,000 calls an hour. If it runs out while you save, the page says your change will save by itself shortly, keeps it, and sends it when GitHub allows again (about 5 minutes). Keep the tab open until it says All changes saved.",
-   "<b>No pop-ups about problems in the background</b> (since November 30, 2026). You only ever hear about your own save, in a calm line. Anything else (GitHub’s hourly limit on background reads, a re-read that did not work, Leadership HQ’s roster that could not be read or copied in, the save relay not set up right) is kept for Jonna on System Health: a quiet line only she sees in Help → When It Stops."]},
+   "<b>No pop-ups about problems in the background</b> (since November 30, 2026). You only ever hear about your own save, in a calm line. Anything else (GitHub’s hourly limit on background reads, a re-read that did not work, Leadership HQ’s roster that could not be read or copied in, the save relay not set up right, a saved file over 700 KB, 70% of the relay’s 1 MB limit) is kept for Jonna on System Health: a quiet line only she sees in Help → When It Stops."]},
  {id:"behind",k:"#14486e",name:"Behind the Scenes",
   lead:"Every piece, what it does and where it lives. For Jonna, and for anyone looking after Meeting Trackers later.",
   html:'<table><thead><tr><th>Piece</th><th>What It Does</th><th>Where It Lives</th></tr></thead><tbody>'+
    '<tr><td><b>Meeting Trackers</b></td><td>This page. One file, no build step.</td><td>GitHub: GitMISMO/meeting-trackers, index.html, served by GitHub Pages at resources.mismo.org/meeting-trackers.</td></tr>'+
    '<tr><td><b>Checks and Publish</b></td><td>On every change to the page or the published files, runs the checks and only then puts them live; if a check fails nothing goes live and the page stays as it was. The checks: the page safety list (the only places the page may load code from and send data to: this site, Google Fonts and the save relay), valid code and files, no keys or passwords, and the page opened in a test browser on made-up records that never saves. Since December 6, 2026.</td><td>meeting-trackers: .github/workflows/checks.yml and tools/check.mjs. Actions tab, Checks and Publish.</td></tr>'+
    '<tr><td><b>Sign-in</b></td><td>The shared resources.mismo.org sign-in. Edit access is what lets someone save.</td><td>The resources.mismo.org sign-in, project meeting-trackers.</td></tr>'+
-   '<tr><td><b>Save relay</b></td><td>Writes each save into the private data as a commit named “Update … dashboard data (saved by …)”.</td><td>Perry’s relay on AWS, project key meeting-trackers.</td></tr>'+
+   '<tr><td><b>Save relay</b></td><td>Writes each save into the private data as a commit named “Update … dashboard data (saved by …)”.</td><td>MISMO’s save relay on AWS (run by Jonna since December 2, 2026), project key meeting-trackers.</td></tr>'+
    '<tr><td><b>Tracker data</b></td><td>Every file listed under Saving and Your Data.</td><td>GitHub: GitMISMO/meeting-trackers-data (private), data folder.</td></tr>'+
    '<tr><td><b>Calendar Sync</b></td><td>Works out which groups changed and sends each one to the calendar flow. Can be run by hand for one group or all.</td><td>meeting-trackers-data: .github/workflows/calendar-sync.yml and .github/scripts/calendar-sync.mjs. Actions tab, Calendar Sync.</td></tr>'+
    '<tr><td><b>Calendar flow</b></td><td>Finds the MISMO Meetings Schedule calendar, retires the group’s current series and creates the new one.</td><td>Power Automate, “Meeting Trackers to MISMO Meetings Schedule”, on Jonna’s license and Outlook connection.</td></tr>'+
