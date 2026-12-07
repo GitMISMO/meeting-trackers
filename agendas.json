@@ -1,6 +1,6 @@
 {
   "note": "What each MISMO workgroup is working on, from its latest posted meeting agenda. Shown in the What We Are Working On Now boxes on the workgroup pages. Refreshed weekly, automatically.",
-  "updated": "2026-12-01",
+  "updated": "2026-12-07",
   "groups": {
     "digital-interoperability": {
       "date": "2026-11-12",
@@ -43,22 +43,22 @@
       ]
     },
     "emortgage": {
-      "date": "2026-11-05",
+      "date": "2026-12-03",
       "items": [
-        [
-          "Under Review",
-          "eNote Vault Definition",
-          "Reviewing a proposed change to the electronic note vault definition."
-        ],
         [
           "In Progress",
           "SMART Doc iGuide V1.02",
-          "Working through 2026 discussion items for the next SMART Doc iGuide, including dollar amounts and signature validation."
+          "Working through 2026 discussion items for the next iGuide, including dollar amounts, signature validation and a MISMO version ID update."
         ],
         [
-          "Ongoing",
-          "Industry and Work Product Updates",
-          "Sharing updates from MERS, the agencies and related MISMO groups."
+          "Up Next",
+          "Digital Identity Discussion",
+          "Taking up digital identity as a topic for the community of practice."
+        ],
+        [
+          "Up Next",
+          "Winter Summit Planning",
+          "Planning the group's sessions for the upcoming Winter Summit in New Orleans."
         ]
       ]
     },
@@ -143,12 +143,12 @@
       ]
     },
     "mortgage-compliance-dataset": {
-      "date": "2026-11-19",
+      "date": "2026-12-03",
       "items": [
         [
-          "In Progress",
-          "Next Version of the MCD",
-          "Discussing the plan for creating the next version of the dataset."
+          "Working Session",
+          "Requirements for the Next MCD Version",
+          "Discussing the requirements for the next version of the Mortgage Compliance Dataset."
         ],
         [
           "In Progress",
@@ -156,9 +156,9 @@
           "Hearing an update from the subgroup building the MCD response file."
         ],
         [
-          "Under Review",
-          "MCD Implementations Format",
-          "Reviewing a new format for documenting MCD implementations."
+          "Open",
+          "MISMO Winter Summit Agenda Topics",
+          "Identifying MCD topics to bring to the MISMO Winter Summit agenda."
         ]
       ]
     },
@@ -403,7 +403,7 @@
       ]
     },
     "business-process-model": {
-      "date": "2026-11-20",
+      "date": "2026-12-04",
       "items": [
         [
           "Working Session",
@@ -413,7 +413,7 @@
         [
           "Working Session",
           "Life of Loan 2027.01 Release",
-          "Starting work on the 2027.01 release of the Life of Loan model."
+          "Continuing work on the 2027.01 release of the Life of Loan model."
         ],
         [
           "In Progress",
@@ -663,12 +663,17 @@
       ]
     },
     "information-management": {
-      "date": "2026-11-23",
+      "date": "2026-12-07",
       "items": [
         [
           "Under Review",
-          "iLAD Specification Maintenance",
-          "Reviewing and deciding on the iLAD specification maintenance work request."
+          "Business Process Model Maintenance 2026.02",
+          "Reviewing and deciding on work request WR2026_08 for maintenance of the Business Process Model."
+        ],
+        [
+          "Under Review",
+          "Servicing Data Waterfall Decision Model Specification",
+          "Reviewing and deciding on work request WR2026_02 for the Servicing Data Waterfall Decision Model specification."
         ],
         [
           "Up Next",
@@ -678,17 +683,17 @@
       ]
     },
     "reverse-mortgage": {
-      "date": "2026-11-19",
+      "date": "2026-12-03",
       "items": [
         [
           "Working Session",
           "SME Questions for Secondary Marketing",
-          "Reviewing and refining SME questions for the secondary marketing data analysis."
+          "Continuing review and refinement of SME questions for the secondary marketing data analysis."
         ],
         [
           "Up Next",
           "MISMO Winter Summit",
-          "Planning the group’s Winter Summit session."
+          "Planning the group's Winter Summit session."
         ]
       ]
     }
