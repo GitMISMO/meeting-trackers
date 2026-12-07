@@ -43,7 +43,10 @@
       "day": "Monday",
       "cadence": "Every Monday",
       "time": "4–5pm ET",
-      "join": "https://mba-org.zoom.us/j/86553707201"
+      "join": "https://mba-org.zoom.us/j/86553707201",
+      "cancelled": [
+        "2026-12-07"
+      ]
     },
     {
       "name": "Business Glossary COP",
