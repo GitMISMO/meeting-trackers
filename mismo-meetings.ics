@@ -437,6 +437,22 @@ LOCATION:https://mba-org.zoom.us/j/82404935190
 URL:https://mba-org.zoom.us/j/82404935190
 END:VEVENT
 BEGIN:VEVENT
+UID:mismo-s-new-structure-what-changes-in-2027-2026-12-10@mismo.org
+DTSTAMP:20261208T000000Z
+DTSTART;TZID=America/New_York:20261210T123000
+DTEND;TZID=America/New_York:20261210T130000
+TRANSP:TRANSPARENT
+X-MICROSOFT-CDO-BUSYSTATUS:FREE
+SUMMARY:MISMO's New Structure: What Changes in 2027? (Webinar)
+DESCRIPTION:Webinar: Thursday\, Dec 10\, 2026\n\nJoin: https://mba-org.zo
+ om.us/j/82452274446?pwd=NlPJXeFaVBwLaMDrzw35Y1YdTL8Kah.1\n\nOpen to anyo
+ ne who would like to participate. Maintained and updated by MISMO.
+LOCATION:https://mba-org.zoom.us/j/82452274446?pwd=NlPJXeFaVBwLaMDrzw35Y1
+ YdTL8Kah.1
+URL:https://mba-org.zoom.us/j/82452274446?pwd=NlPJXeFaVBwLaMDrzw35Y1YdTL8
+ Kah.1
+END:VEVENT
+BEGIN:VEVENT
 UID:mortgage-compliance-dataset-dwg-1th@mismo.org
 DTSTAMP:20261208T000000Z
 DTSTART;TZID=America/New_York:20270107T150000
