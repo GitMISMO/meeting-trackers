@@ -1,23 +1,23 @@
 {
   "note": "What each MISMO workgroup is working on, from its latest posted meeting agenda. Shown in the What We Are Working On Now boxes on the workgroup pages. Refreshed weekly, automatically.",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "groups": {
     "digital-interoperability": {
-      "date": "2026-11-12",
+      "date": "2026-12-10",
       "items": [
         [
           "In Progress",
-          "Zip Code Masking Interoperability",
-          "Testing the zip code masking approach and revising the SMART Doc iGuide to match."
+          "MERS Roadmap Information Gathering",
+          "Collecting input on the MERS 27.1 release, the SHA-256 signature upgrade, Secured Party improvements for FHLBs, and eRegistry reporting enhancements."
         ],
         [
           "In Progress",
-          "MERS Roadmap Input",
-          "Gathering input on upcoming MERS changes, including the 27.1 release and the SHA-256 signature upgrade."
+          "SMART Doc Signature Validation Issues",
+          "Working through the iGuide guidance, validation rules, and specification review for signature validation, plus an update to the historical reference."
         ],
         [
           "Under Review",
-          "Paper Conversion Reversals",
+          "Reversing Converted-to-Paper Actions",
           "Reviewing the use case matrix for reversing converted-to-paper and paper replacement actions."
         ]
       ]
@@ -103,22 +103,22 @@
       ]
     },
     "commercial-digital-notes": {
-      "date": "2026-11-12",
+      "date": "2026-12-10",
       "items": [
         [
           "In Progress",
           "CORE Digital Notes FAQ",
-          "Discussing member answers to the FAQ, with answers due for consolidation in December."
+          "Member answers are due for consolidation this month, then the group will review them and gather feedback in January and February."
         ],
         [
           "In Progress",
           "Commercial Note Glossary",
-          "Developing a standardized glossary of common commercial note and UCC legal terms and definitions."
+          "The group is reviewing an update to its glossary of common commercial note and UCC legal terms."
         ],
         [
           "Up Next",
           "Winter Summit Planning",
-          "Planning the group's Winter Summit session."
+          "The group is planning its Winter Summit session in New Orleans in January."
         ]
       ]
     },
@@ -323,22 +323,22 @@
       ]
     },
     "credit-reporting": {
-      "date": "2026-11-19",
+      "date": "2026-12-03",
       "items": [
         [
-          "Working Session",
-          "Undisclosed Credit File Monitoring",
-          "Deciding how liabilities fit in the UCFM response and which reference model changes it needs."
-        ],
-        [
-          "New",
-          "FHA Credit Scoring Models",
-          "Discussing FHA’s implementation of new credit scoring models."
-        ],
-        [
-          "In Progress",
+          "Under Review",
           "Credit Reporting Maintenance Work Request",
-          "Tracking the status of the new credit reporting maintenance work request."
+          "Reviewing the new credit reporting maintenance work request."
+        ],
+        [
+          "Working Session",
+          "Undisclosed Credit File Monitoring Response",
+          "Defining the fields and containers the bureaus return in the UCFM response file structure."
+        ],
+        [
+          "Up Next",
+          "Winter Summit Agenda Topics",
+          "Identifying credit reporting topics to propose for the Winter Summit agenda."
         ]
       ]
     },
