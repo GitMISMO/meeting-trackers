@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pLZZl4x4LM2XawXw7KjBAEV15hTIR8cpNqPvGMS3p3c=' 'sha256-+KEVzNixzl45+TbTQ48ca4P01ldD++BgBKAFAdvOc04=' 'sha256-l1zaur/qbeXzB98m+DN1ifqZmJqyZoH3FPIqBGu3MRM=' 'sha256-+NY0vUJP3QNt5pJIuGf4aZ6qz0CTCH/G8MN8IYCTKuE=' 'sha256-ifYuUX/AzKiu1UXofoEPt9vMo/pqNS23PSTzuBxbOvk=' 'sha256-usRCZFETg+OHRWHGyTvv1+qC4o9s8gGKVle3SzpMXIQ=' 'sha256-2zrCDG0GFk1Osuh+kVjdO+tA/GqKS/BXihM4vX/eRus=' 'sha256-CalkjLZT8bk/jtY8Uq4VEIYGnci9KqnOCUtVYQVd+jQ=' 'sha256-IzTyDcSbHiMJUdvPK1MKmCRIOHvK3G00fIrf+nBm4pw=' 'sha256-UMiZTiQr0FF55ddnk1Z5lOwLZaLuS6v607IsXWuuzbo=' 'sha256-qtdDeQb/V6KRciqEXgRU1xtqo6SvDgEvgODDWuoVCFc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pLZZl4x4LM2XawXw7KjBAEV15hTIR8cpNqPvGMS3p3c=' 'sha256-+KEVzNixzl45+TbTQ48ca4P01ldD++BgBKAFAdvOc04=' 'sha256-oTZtjy93CIwv6468gzrrLARbs1ivXsAC1vLn8+mxnDA=' 'sha256-+NY0vUJP3QNt5pJIuGf4aZ6qz0CTCH/G8MN8IYCTKuE=' 'sha256-ifYuUX/AzKiu1UXofoEPt9vMo/pqNS23PSTzuBxbOvk=' 'sha256-usRCZFETg+OHRWHGyTvv1+qC4o9s8gGKVle3SzpMXIQ=' 'sha256-2zrCDG0GFk1Osuh+kVjdO+tA/GqKS/BXihM4vX/eRus=' 'sha256-CalkjLZT8bk/jtY8Uq4VEIYGnci9KqnOCUtVYQVd+jQ=' 'sha256-IzTyDcSbHiMJUdvPK1MKmCRIOHvK3G00fIrf+nBm4pw=' 'sha256-UMiZTiQr0FF55ddnk1Z5lOwLZaLuS6v607IsXWuuzbo=' 'sha256-qtdDeQb/V6KRciqEXgRU1xtqo6SvDgEvgODDWuoVCFc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
 <!-- The page safety list (Content-Security-Policy, CN-233): the only places this page may load code, styles, fonts and
      pictures from (this site, Google Fonts) and the only place it may send data to (this site and the save relay).
      Each inline script block is named by its hash, so a script slipped into the page cannot run: after changing one,
@@ -792,8 +792,17 @@ window.__mtHealth = window.__mtHealth || (function () {
     if (kind === 'blank') gateEl.innerHTML = '';
     else if (kind === 'loading') gateEl.innerHTML = '<div>Loading the meeting trackers&hellip;</div>';
     else if (kind === 'nosession') gateEl.innerHTML = '<div><b>Sign-in is not available on this page.</b><br>The shared sign-in script did not load. Tell Jonna.</div>';
-    else gateEl.innerHTML = '<div><b>This could not be opened.</b><br>' +
-      ((e && (e.message || e.code)) || 'The relay did not answer') + '</div>';
+    else {
+      gateEl.innerHTML = '<div><b>This could not be opened.</b><br>' +
+        ((e && (e.message || e.code)) || 'The relay did not answer') + '</div>';
+      if (e && e.code === 'RETRY') {
+        var again = document.createElement('button');
+        again.type = 'button'; again.textContent = 'Try Again';
+        again.style.cssText = 'display:block;margin:14px auto 0;padding:8px 16px;border:0;border-radius:4px;background:#0d314c;color:#fff;font:600 14px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer';
+        again.addEventListener('click', function () { location.reload(); });
+        gateEl.firstChild.appendChild(again);
+      }
+    }
   }
   function start() {
     var rs = RS(); if (!rs) { gate('nosession'); return; }
@@ -854,8 +863,17 @@ window.__mtHealth = window.__mtHealth || (function () {
     return new Response(body).text().then(function (t) { return JSON.parse(t); });
   }
   var baseLoaded = false;
-  function openBaseline() {
+  /* A read that didn't get through (no answer, the hourly limit, a server error) is not a
+     missing history: try again, and if it still fails say so plainly. Only a history that
+     is truly not there, or can't be read back, offers the one-time load (Erin, Dec 7, 2026:
+     a facilitator was shown the load screen when the relay didn't answer). */
+  function transient(e) {
+    return !!e && (e.code === 'OFFLINE' || e.code === 'RATE_LIMITED' || e.status === 0 || e.status === 408 ||
+      e.status === 429 || e.status >= 500);
+  }
+  function openBaseline(tries) {
     if (baseLoaded) return Promise.resolve();
+    tries = tries || 0;
     var f = file(BASELINE, true);
     return load(f).then(function () {
       var doc = f.server && f.server.doc;
@@ -870,6 +888,11 @@ window.__mtHealth = window.__mtHealth || (function () {
       /* An earlier attempt left something the relay cannot read back. Rather than a dead
          end, offer to put the history in again \u2014 the save replaces whatever is there. */
       if (e && e.status === 404) throw e;
+      if (transient(e)) {
+        if (tries < 3) return new Promise(function (r) { setTimeout(r, [2000, 5000, 10000][tries]); })
+          .then(function () { return openBaseline(tries + 1); });
+        throw err('RETRY', 'Meeting Trackers couldn\u2019t reach MISMO\u2019s save service just now. Nothing is lost.', 0);
+      }
       return seedGate(f, e);
     });
   }
