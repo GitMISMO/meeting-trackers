@@ -1,6 +1,6 @@
 {
   "note": "What each MISMO workgroup is working on, from its latest posted meeting agenda. Shown in the What We Are Working On Now boxes on the workgroup pages. Refreshed weekly, automatically.",
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "groups": {
     "digital-interoperability": {
       "date": "2026-12-10",
@@ -243,22 +243,22 @@
       ]
     },
     "business-glossary": {
-      "date": "2026-11-25",
+      "date": "2026-12-09",
       "items": [
         [
           "In Progress",
-          "Fee Type Enumerations in the Glossary",
-          "Confirming the Fee Type enumerations to add and setting a focus area and term type for each."
-        ],
-        [
-          "Working Session",
-          "Needs a Decision Items",
-          "Finishing the review of the remaining Needs a Decision items in the Business Glossary console."
+          "Fee Type Glossary Review",
+          "Reviewing four Fee Types already in the Business Glossary that use the MBA Glossary as their source."
         ],
         [
           "Up Next",
-          "Winter Summit Planning and Backlog",
-          "Planning for the Winter Summit and reviewing the glossary backlog, with updates on open questions to the community."
+          "Winter Summit Agenda",
+          "Finalizing the agenda for the Winter Summit session on the January meeting week."
+        ],
+        [
+          "Ongoing",
+          "Business Glossary Backlog Review",
+          "Reviewing backlog items such as new Product term searches, outdated MBA Glossary terms, and adding all Fee Type enumerations."
         ]
       ]
     },
@@ -583,22 +583,22 @@
       ]
     },
     "servicing-transfers": {
-      "date": "2026-11-18",
+      "date": "2026-12-09",
       "items": [
         [
-          "In Progress",
-          "LBDS Adoption Efforts",
-          "Discussing ways to increase adoption of LBDS."
+          "Working Session",
+          "MISMO 8 New Business Domains",
+          "Reviewing the leadership positions available for the new business domains in MISMO 8."
+        ],
+        [
+          "Working Session",
+          "MISMO Winter Summit Agenda Topics",
+          "Choosing topics for the joint Winter Summit session with the Servicing CoP in New Orleans on January 11."
         ],
         [
           "In Progress",
           "Financial Transactions and Investor Reporting",
           "Continuing work on financial transactions and investor reporting for servicing transfers."
-        ],
-        [
-          "Up Next",
-          "Winter Summit Joint Session",
-          "Planning a joint Winter Summit session with the Servicing CoP in January."
         ]
       ]
     },
@@ -663,7 +663,7 @@
       ]
     },
     "information-management": {
-      "date": "2026-12-07",
+      "date": "2026-12-14",
       "items": [
         [
           "Under Review",
