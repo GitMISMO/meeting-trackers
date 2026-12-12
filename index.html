@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pLZZl4x4LM2XawXw7KjBAEV15hTIR8cpNqPvGMS3p3c=' 'sha256-+KEVzNixzl45+TbTQ48ca4P01ldD++BgBKAFAdvOc04=' 'sha256-oTZtjy93CIwv6468gzrrLARbs1ivXsAC1vLn8+mxnDA=' 'sha256-+NY0vUJP3QNt5pJIuGf4aZ6qz0CTCH/G8MN8IYCTKuE=' 'sha256-ifYuUX/AzKiu1UXofoEPt9vMo/pqNS23PSTzuBxbOvk=' 'sha256-usRCZFETg+OHRWHGyTvv1+qC4o9s8gGKVle3SzpMXIQ=' 'sha256-2zrCDG0GFk1Osuh+kVjdO+tA/GqKS/BXihM4vX/eRus=' 'sha256-CalkjLZT8bk/jtY8Uq4VEIYGnci9KqnOCUtVYQVd+jQ=' 'sha256-IzTyDcSbHiMJUdvPK1MKmCRIOHvK3G00fIrf+nBm4pw=' 'sha256-UMiZTiQr0FF55ddnk1Z5lOwLZaLuS6v607IsXWuuzbo=' 'sha256-qtdDeQb/V6KRciqEXgRU1xtqo6SvDgEvgODDWuoVCFc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pLZZl4x4LM2XawXw7KjBAEV15hTIR8cpNqPvGMS3p3c=' 'sha256-+KEVzNixzl45+TbTQ48ca4P01ldD++BgBKAFAdvOc04=' 'sha256-oTZtjy93CIwv6468gzrrLARbs1ivXsAC1vLn8+mxnDA=' 'sha256-pOkdClv0KK6riFyLYlYFgT6S7jdjUSzGBsJsLsf3uSg=' 'sha256-ifYuUX/AzKiu1UXofoEPt9vMo/pqNS23PSTzuBxbOvk=' 'sha256-usRCZFETg+OHRWHGyTvv1+qC4o9s8gGKVle3SzpMXIQ=' 'sha256-2zrCDG0GFk1Osuh+kVjdO+tA/GqKS/BXihM4vX/eRus=' 'sha256-CalkjLZT8bk/jtY8Uq4VEIYGnci9KqnOCUtVYQVd+jQ=' 'sha256-X+dwPBfRH3IZMOa1Lkb7X0+XcveF96ZemRdtHqEXCBE=' 'sha256-UMiZTiQr0FF55ddnk1Z5lOwLZaLuS6v607IsXWuuzbo=' 'sha256-Cc3GDHzMBPAxPCVLetefLmfdxXEICLhOrJdpD7ss1co='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
 <!-- The page safety list (Content-Security-Policy, CN-233): the only places this page may load code, styles, fonts and
      pictures from (this site, Google Fonts) and the only place it may send data to (this site and the save relay).
      Each inline script block is named by its hash, so a script slipped into the page cannot run: after changing one,
@@ -2288,9 +2288,36 @@ function applyDbDocs(docs){
     if(out.size!==had||[...out].some(k=>!(m.p.has?m.p.has(k):false))){ m.p=out; if(!m.src) m.src="db"; }
     else m.p=out;
   });
+  applyMymismoSent(docs.mymismo||[]);
   // refresh group first/last
   M.gr.forEach(g=>{ const ds=M.mt.filter(m=>m.gk===g.k&&!isCancelled(m)).map(m=>m.d).sort();
     if(ds.length){ g.first=ds[0]; g.last=ds[ds.length-1]; } });
+}
+/* ---- CN-468: summit attendance sent from MyMISMO ("Send to Meeting Tracker", reviewed by the facilitator) ----
+   Each item is one session's whole list; sending again replaced it upstream, so it replaces here too. The session is matched
+   to its workgroup like a TrackPod session (name, remembered alias, bare name). A TrackPod upload someone saved for the same
+   group and day stays as it is. Nothing is saved from here: it is worked out again each time the page opens. */
+function applyMymismoSent(list){
+  M.mmUnmatched=[]; M.mmSent=[];
+  (list||[]).forEach(it=>{
+    if(!it||!it.date||(!it.name&&!it.ses)) return;
+    const gk=it.name?(resolveGroup(it.name)||guessGroup(it.name)):"";
+    if(!gk){ M.mmUnmatched.push(it); return; }
+    const ex=M.mt.find(m=>m.gk===gk&&m.d===it.date);
+    if(ex&&ex.src==="db"&&!ex.cancelled) return;
+    let sk=""; M.summits.forEach(s=>{ if(!sk&&s.start&&s.end&&it.date>=s.start&&it.date<=s.end) sk=s.k; });
+    if(!sk){ const nm=it.summitName||String(it.summit||"Summit").replace(/[-_]+/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+      sk=nk(nm); if(!M.summits.has(sk)) M.summits.set(sk,{k:sk,name:nm,start:it.date,end:it.date}); }
+    const keys=new Set();
+    (it.people||[]).forEach(r=>{ let k=personKeyFor(r.name)||nk(r.name); if(!k) return;
+      k=MERGEDTO.get(k)||k; if(GONE.has(k)) return;
+      if(!M.pp.has(k)) M.pp.set(k,{k:k,name:r.name,ck:(r.company&&M.co.has(nk(r.company)))?nk(r.company):"",role:""});
+      keys.add(k); });
+    M.mt=M.mt.filter(m=>!(m.gk===gk&&m.d===it.date));
+    M.mt.push({id:"mm_"+gk+"_"+it.date.replace(/-/g,""),gk:gk,d:it.date,sum:sk,label:"",p:keys,src:"mymismo",
+      by:it.by||"",at:it.at||"",full:true});
+    M.mmSent.push({gk:gk,d:it.date,by:it.by||"",at:it.at||"",n:keys.size});
+  });
 }
 
 /* ---- scope ---- */
@@ -5882,6 +5909,12 @@ function renderSummitBody(){
     tile("Avg per Session",n(ms.length?Math.round(recs/ms.length):0),"People in the room","var(--c6)"),
     tile("Days",n(days.size),"Of programming","var(--ink-3)"));
   host.appendChild(t);
+  const mmS=(M.mmSent||[]).filter(x=>ms.some(m=>m.gk===x.gk&&m.d===x.d));
+  if(mmS.length||(M.mmUnmatched||[]).length){
+    const bn=el("div","banner info"); const gn=g=>(M.gr.get(g)||{}).name||g;
+    bn.innerHTML="<b>Sent from MyMISMO.</b> "+mmS.map(x=>esc(gn(x.gk))+" "+esc(fmtD(x.d))+" ("+n(x.n)+(x.by?", sent by "+esc(x.by):"")+(x.at?", "+esc(String(x.at).slice(0,16).replace("T"," "))+" UTC":"")+")").join("; ")+
+      ((M.mmUnmatched||[]).length?" <br>Not matched to a workgroup yet (add the name under Upload a TrackPod Export's session matching, or fix the group name): "+(M.mmUnmatched||[]).map(x=>esc(x.name||x.ses)).join(", "):"");
+    host.appendChild(bn); }
   host.appendChild(panel("Attendance by Day",
     "How the room filled across the summit.",
     mixBar([...days.entries()].sort().map(([d,v],i)=>({label:fmtD(d),value:v,color:sc(i)})))));
@@ -6518,6 +6551,11 @@ async function loadShared(){
   const snaps=await Promise.all(COLLS.map(c=>
     DB.collection(c).get().then(x=>[c,x],e=>{ console.warn("load",c,e); return [c,null]; })));
   out._ok=new Set();
+  /* CN-468: the lists MyMISMO facilitators sent to Meeting Tracker (copied every 15 minutes by the data repository) */
+  try{ const fs=await DB.collection("feeds").get();
+    fs.docs.forEach(d=>{ if(d.id!=="mymismo-summit") return;
+      const it=((d.data()||{}).items)||{}; out.mymismo=Object.keys(it).map(k=>it[k]).filter(Boolean); });
+  }catch(e){ console.warn("load feeds",e); }
   for(const [c,snap] of snaps){
     if(!snap) continue;
     out._ok.add(c);
@@ -7313,6 +7351,7 @@ const HELP=[
    ["Tick Who Was There","Voting reps can be sorted first, and the quorum banner counts them as you go. Someone new? Search first — everyone MISMO knows is checked so no one is entered twice."],
    ["Save","Saved for everyone at once. If the meeting did not happen, select Mark Cancelled instead."]],
   notes:["<b>Summits:</b> drop the TrackPod session-scanning export in on the Summits page under Stats. Uploading the same export again later in the day just refreshes the numbers.",
+   "<b>Summits from MyMISMO (from the Winter Summit):</b> nothing to do here. Facilitators and staff review each session’s check-ins in MyMISMO (Attendance Now) and tap Send to Meeting Tracker; within about 15 minutes the people are logged as that workgroup’s attendance on the session’s day, and the Summits page says who sent it and when. Sending again replaces the list. Scans made before the summit never arrive, and a TrackPod upload saved for the same group and day stays as it is. A session whose name matches no group is listed on the Summits page.",
    "<b>Nothing is ever removed.</b> Archived groups and their meetings stay in every total for good."]},
  {id:"sched",k:"#f0b94a",name:"Meeting Schedule and Settings",
   lead:"Open any group (Stats → Groups, or search) and use Meeting Schedule and Settings. This box is what drives the Outlook calendar and the website. It needs edit access.",
@@ -7398,7 +7437,7 @@ const HELP=[
    '<tr><td><b>groups</b></td><td>Names, status (Active, On Hold, Archived) and facilitators. Saving this starts both Actions too.</td></tr>'+
    '<tr><td><b>m-&lt;group&gt;-&lt;year&gt;</b></td><td>One file per group per year: every meeting, who attended, who logged it, and Cancelled dates.</td></tr>'+
    '<tr><td><b>people, companies, aliases</b></td><td>The master list of people, their companies and categories, and earlier names.</td></tr>'+
-   '<tr><td><b>summits</b></td><td>Summit sessions from TrackPod uploads.</td></tr>'+
+   '<tr><td><b>summits</b></td><td>Summit sessions from TrackPod uploads and from the lists sent from MyMISMO (read from feeds/mymismo-summit, not saved as meetings).</td></tr>'+
    '<tr><td><b>voters, leaders</b></td><td>Each group’s voting reps and quorum, and its chairs and vice-chairs.</td></tr>'+
    '<tr><td><b>baseline</b></td><td>The history imported from the original tracker workbooks. Day-to-day logging never touches it.</td></tr>'+
    '</tbody></table>',
@@ -7771,7 +7810,7 @@ function relayStore(base){
   const SHARED=DB?loadShared():Promise.resolve({});
   if(DB){
     const docs=await SHARED;
-    const any=COLLS.some(c=>(docs[c]||[]).length);
+    const any=COLLS.some(c=>(docs[c]||[]).length)||(docs.mymismo||[]).length>0;
     if(any){ applyDbDocs(docs); buildIndexes(); }
     M.dbReady=true;
     renderAll();

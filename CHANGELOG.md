@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-12: Summit attendance from MyMISMO (CN-468). The page reads the sent lists (doc feeds/mymismo-summit) when it opens and logs each as that workgroup's summit attendance on the session's day, shown on the Summits page with who sent it and when. TrackPod uploads work as before and win for the same group and day. Help updated.
 - 2026-12-07: If the save service doesn't answer while Meeting Trackers opens, it tries again (three times over about 15 seconds) and then says plainly it couldn't reach it, with a Try Again button. It no longer shows the one-time "The Imported History Is Not Loaded Yet" screen, which only appears now when the history is truly missing (Erin, Dec 7, 2026).
 - 2026-12-06: Storage watch (CN-285). Every file the page reads through the save relay is measured; one over 700 KB (70% of the relay's 1 MB limit) shows as a Warning on System Health (Help → When It Stops, only for Jonna), never as a pop-up. Nothing else about the page changed.
 - 2026-12-06: Page safety list and publish only after the checks pass (CN-233, To Rock Solid tracker-csp and
