@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pLZZl4x4LM2XawXw7KjBAEV15hTIR8cpNqPvGMS3p3c=' 'sha256-+KEVzNixzl45+TbTQ48ca4P01ldD++BgBKAFAdvOc04=' 'sha256-oTZtjy93CIwv6468gzrrLARbs1ivXsAC1vLn8+mxnDA=' 'sha256-pOkdClv0KK6riFyLYlYFgT6S7jdjUSzGBsJsLsf3uSg=' 'sha256-ifYuUX/AzKiu1UXofoEPt9vMo/pqNS23PSTzuBxbOvk=' 'sha256-usRCZFETg+OHRWHGyTvv1+qC4o9s8gGKVle3SzpMXIQ=' 'sha256-2zrCDG0GFk1Osuh+kVjdO+tA/GqKS/BXihM4vX/eRus=' 'sha256-CalkjLZT8bk/jtY8Uq4VEIYGnci9KqnOCUtVYQVd+jQ=' 'sha256-X+dwPBfRH3IZMOa1Lkb7X0+XcveF96ZemRdtHqEXCBE=' 'sha256-UMiZTiQr0FF55ddnk1Z5lOwLZaLuS6v607IsXWuuzbo=' 'sha256-Cc3GDHzMBPAxPCVLetefLmfdxXEICLhOrJdpD7ss1co='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-pLZZl4x4LM2XawXw7KjBAEV15hTIR8cpNqPvGMS3p3c=' 'sha256-x0xmNNmXm1T77QWpIVVWAGdmcWky2nfRkbbIc6UGNTY=' 'sha256-oTZtjy93CIwv6468gzrrLARbs1ivXsAC1vLn8+mxnDA=' 'sha256-pOkdClv0KK6riFyLYlYFgT6S7jdjUSzGBsJsLsf3uSg=' 'sha256-ifYuUX/AzKiu1UXofoEPt9vMo/pqNS23PSTzuBxbOvk=' 'sha256-usRCZFETg+OHRWHGyTvv1+qC4o9s8gGKVle3SzpMXIQ=' 'sha256-iQgJvNBrWIIzDGlE7O3NHCBZBh5efN7EiF4x1EZqExE=' 'sha256-CalkjLZT8bk/jtY8Uq4VEIYGnci9KqnOCUtVYQVd+jQ=' 'sha256-X+dwPBfRH3IZMOa1Lkb7X0+XcveF96ZemRdtHqEXCBE=' 'sha256-UMiZTiQr0FF55ddnk1Z5lOwLZaLuS6v607IsXWuuzbo=' 'sha256-gM7HwKtceTHptUoq6A/Qd6kaS7Hcp6DmLMuiPU4jM3c='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://rgvdi67cg27o5kcmiytcqbqnrm0hmztx.lambda-url.us-east-1.on.aws; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
 <!-- The page safety list (Content-Security-Policy, CN-233): the only places this page may load code, styles, fonts and
      pictures from (this site, Google Fonts) and the only place it may send data to (this site and the save relay).
      Each inline script block is named by its hash, so a script slipped into the page cannot run: after changing one,
@@ -106,6 +106,27 @@ window.__mtHealth = window.__mtHealth || (function () {
         .sort(function (a, b) { return (a.level === b.level ? 0 : a.level === 'Problem' ? -1 : 1) || a.since - b.since; });
     }
   };
+})();
+/* Errors on people's screens (To Rock Solid tracker-errs, CN-498, Dec 12, 2026): a script error on someone's screen is
+   queued here (no names, no records: the message, the file and line, and which page was open) and saved quietly to
+   pageerrs/all (meeting-trackers-data data/pageerrs.json) once the page is connected. The Page Errors health job in
+   meeting-trackers-data turns it into data/health-report.json for the Failure Watcher. Nothing shows on screen. */
+window.__mtErrs = window.__mtErrs || (function () {
+  var Q = [], seen = {};
+  function add(msg, src, line) {
+    try {
+      msg = String(msg || 'error').slice(0, 200);
+      var k = msg + '|' + src + '|' + line;
+      if (seen[k] || Q.length >= 5) return;
+      seen[k] = 1;
+      var pg = ''; try { var c = document.querySelector('.hq nav button.on, .hq nav button.active, .hq nav button[aria-current]'); pg = c ? c.getAttribute('data-hq') || '' : ''; } catch (e) {}
+      Q.push({ at: new Date().toISOString(), msg: msg, src: String(src || '').replace(/^.*\//, '').slice(0, 60), line: line || 0, page: pg });
+      if (window.__mtErrsFlush) setTimeout(window.__mtErrsFlush, 3000);
+    } catch (e) {}
+  }
+  window.addEventListener('error', function (e) { if (e && e.message) add(e.message, e.filename, e.lineno); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; add('Unhandled: ' + (r && r.message || r), '', 0); });
+  return { take: function () { return Q.splice(0, Q.length); }, size: function () { return Q.length; } };
 })();
 </script>
 <script>
@@ -1076,8 +1097,8 @@ window.__mtHealth = window.__mtHealth || (function () {
   --sky:#74bfeb; --sky-soft:#a9d8f3; --sky-wash:#e4f2fb;
   --ground:#f1f6fa; --surface:#ffffff; --surface-2:#f6fafd; --surface-3:#e9f1f8; --sunk:#e9f1f8;
   --border:#d5e2ed; --border-strong:#adc4d6; --rule:#e5eef5; --line:#e5eef5;
-  --ink:#0d314c; --ink-2:#456179; --ink-3:#7794aa;
-  --good:#0f7b5c; --bad:#b3372c; --warn:#a2701a;
+  --ink:#0d314c; --ink-2:#456179; --ink-3:#4f6a80;
+  --good:#0b6b50; --bad:#b3372c; --warn:#a2701a;
   --good-soft:#e1f2ec; --bad-soft:#fbe9e7; --warn-soft:#f7efe0;
   --accent:#14486e; --accent-soft:#e4f2fb; --chip:#eef4f9;
   --c1:#2477b8; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100; --c5:#e87ba4; --c6:#008300;
@@ -4694,7 +4715,7 @@ function renderGroupList(){
       nmCell(g.name,null), st,
       el("span","muted hide-sm",g.facilitator||"—"),
       (()=>{ const t=schedShort(g.k); const e2=el("span",t?"muted hide-sm":"muted hide-sm",t||"Not scheduled");
-        if(!t) e2.style.opacity=".55"; e2.title=t?((M.sched[g.k]||{}).cadence||t)+" ET":"No day or cadence on file";
+        e2.title=t?((M.sched[g.k]||{}).cadence||t)+" ET":"No day or cadence on file";
         e2.style.overflow="hidden"; e2.style.textOverflow="ellipsis"; e2.style.whiteSpace="nowrap"; return e2; })(),
       el("span","num hide-sm",n(inIdx(M.byG.get(g.k)).filter(i=>!isCancelled(M.mt[i])).length)),
       el("span","num hide-sm",n(ppl.get(g.k)||0)),
@@ -7814,6 +7835,16 @@ function relayStore(base){
     if(any){ applyDbDocs(docs); buildIndexes(); }
     M.dbReady=true;
     renderAll();
+    /* quietly pass page errors on (tracker-errs): never shown, never asks anything of the person */
+    window.__mtErrsFlush=async function(){
+      try{
+        if(!DB||CANWRITE===false||!window.__mtErrs.size()) return;
+        const batch=window.__mtErrs.take(), ref=DB.doc("pageerrs/all");
+        const cur=await ref.get(); const old=(cur.exists&&cur.data()&&cur.data().errs)||[];
+        await ref.set({errs:old.concat(batch).slice(-30),updated:new Date().toISOString()});
+      }catch(e){}
+    };
+    window.__mtErrsFlush();
   }else{
     CANWRITE=false;
     renderAll();

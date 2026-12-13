@@ -243,6 +243,26 @@ async function browserChecks() {
     check('no page errors', !errors.length, errors.join(' | '));
     check('nothing was saved', !writes.length, writes.join(', '));
 
+    /* accessibility scan (To Rock Solid tracker-a11y, CN-498): axe-core runs on each menu page; any violation fails.
+       Run after the safety-list check above, because axe reads the page's style sheets. Injected through the
+       browser's debugging channel (page.evaluate), which the safety list does not govern. */
+    let axeSrc = null;
+    try { axeSrc = createRequire(path.join(ROOT, 'package.json'))('axe-core').source; } catch (e) {}
+    check('the accessibility scanner (axe-core) is installed', !!axeSrc, 'npm install --no-save --no-package-lock axe-core@4.10.2');
+    if (axeSrc) {
+      await page.evaluate(axeSrc);
+      const a11y = [];
+      for (const n of names) {
+        await page.click(`.hq nav button[data-hq="${n}"]`).catch(() => {});
+        await page.waitForTimeout(400);
+        const r = await page.evaluate(() => axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] } })
+          .then(x => x.violations.map(v => v.id + ' (' + v.nodes.length + '): ' + v.nodes.slice(0, 3).map(o => o.target.join(' ') + ' ' + ((o.any[0] || {}).message || '')).join(' ; '))))
+          .catch(e => ['scan failed: ' + e.message]);
+        if (r.length) a11y.push(n + ': ' + r.join(' | '));
+      }
+      check('no accessibility problems on any menu page (labels, contrast, keyboard use)', !a11y.length, a11y.join('\n      '));
+    }
+
     await page.evaluate(() => { window.__cspBlocked.length = 0; window.__injected = false; });
     await page.evaluate(() => fetch('https://not-allowed.example.com/leak', { method: 'POST', body: '{}' }).catch(() => 0));
     await page.evaluate(() => { const s = document.createElement('script'); s.src = 'https://not-allowed.example.com/x.js'; document.head.appendChild(s); });

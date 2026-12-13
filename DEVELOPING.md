@@ -21,7 +21,7 @@ Publish Schedule (in meeting-trackers-data) pushes `schedule.json`, `leadership.
 ## The Checks (`tools/check.mjs`)
 
 ```
-npm install --no-save --no-package-lock playwright@1.48.2 && npx playwright install chromium
+npm install --no-save --no-package-lock playwright@1.48.2 axe-core@4.10.2 && npx playwright install chromium
 node tools/check.mjs            # everything
 node tools/check.mjs --static   # without the browser
 ```
@@ -36,6 +36,12 @@ node tools/check.mjs --static   # without the browser
 5. A headless browser opens the page on made-up records through a stand-in relay that never saves: it loads, every
    menu page shows with no error, the list blocks nothing the page uses, and it does block sending to an outside
    address, loading code from one, and an injected inline script.
+6. **Accessibility scan** (CN-498, tracker-a11y): axe-core (WCAG 2 A and AA) scans each menu page in that browser; any
+   problem (labels, contrast, keyboard use) fails the run and the log names the page, the rule and the element.
+
+**Page errors** (CN-498, tracker-errs): the page queues script errors on people's screens (`window.__mtErrs`) and saves
+them quietly to `pageerrs/all` (meeting-trackers-data `data/pageerrs.json`); the Page Errors Health Report workflow
+there writes `data/health-report.json` for the Failure Watcher. Nothing is shown on screen.
 
 **Adding a new outside place** (a new CDN, a new address the page sends to): add it to the matching list in the
 `<meta http-equiv="Content-Security-Policy">` and to the `known` list in check 2, with Jonna's OK.
