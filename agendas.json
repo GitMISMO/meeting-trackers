@@ -1,6 +1,6 @@
 {
   "note": "What each MISMO workgroup is working on, from its latest posted meeting agenda. Shown in the What We Are Working On Now boxes on the workgroup pages. Refreshed weekly, automatically.",
-  "updated": "2026-12-09",
+  "updated": "2026-12-14",
   "groups": {
     "digital-interoperability": {
       "date": "2026-12-10",
@@ -63,22 +63,22 @@
       ]
     },
     "tri-party-enote-bailee": {
-      "date": "2026-12-01",
+      "date": "2026-12-15",
       "items": [
         [
-          "Working Session",
-          "Agreement Drafting",
-          "The group is answering key questions about the current process to guide the master control agreement draft."
+          "In Progress",
+          "Draft Agreement Review",
+          "The group reviews the initial draft master control agreement on December 15 and gathers first feedback."
+        ],
+        [
+          "Up Next",
+          "Summit Session Feedback Review",
+          "At the January summit session, the group will review feedback on the draft agreement and decide on key takeaways."
         ],
         [
           "In Progress",
           "Draft Master Control Agreement Standard",
           "Gathering ideas and drafting the standard, starting from the major negotiated terms summary."
-        ],
-        [
-          "Up Next",
-          "Initial Draft Agreement Review",
-          "The group will review the initial draft agreement on December 15, then gather feedback at the January summit session."
         ]
       ]
     },
@@ -183,7 +183,7 @@
       ]
     },
     "property-valuation-services": {
-      "date": "2026-11-13",
+      "date": "2026-12-11",
       "items": [
         [
           "Working Session",
@@ -196,9 +196,9 @@
           "Updating the white paper on the PaVS procurement dataset specification."
         ],
         [
-          "Ongoing",
-          "Workgroup Updates",
-          "Sharing updates from Information Management, Architecture and the AVM DWG."
+          "New",
+          "MISMO Domain Structure Review",
+          "Reviewing MISMO's new domain structure and what it means for the Property and Valuation Services community."
         ]
       ]
     },
@@ -223,22 +223,22 @@
       ]
     },
     "artificial-intelligence": {
-      "date": "2026-11-09",
+      "date": "2026-12-14",
       "items": [
         [
-          "New",
-          "2027 Roadmap Planning",
-          "Planning next year's work, including agent communication standards and context and ontology work for LLMs."
-        ],
-        [
           "In Progress",
-          "AI Governance Forum",
-          "Hearing updates on the new AI Governance Forum."
+          "AI Disclosure Task Force",
+          "Standardizing the language used for ADMT disclosures, with a task force meeting planned at the Winter Summit on January 13."
         ],
         [
           "Up Next",
-          "Winter Summit Planning",
-          "Planning the group's session at the Winter Summit in New Orleans."
+          "AI Governance Forum at the Winter Summit",
+          "A dedicated session on AI governance will be held at the Winter Summit on Monday, January 11, in New Orleans."
+        ],
+        [
+          "Discovery",
+          "Voice AI Discussion",
+          "Exploring how voice AI applies to mortgage technology and what it could mean for MISMO standards."
         ]
       ]
     },
@@ -423,27 +423,27 @@
       ]
     },
     "tie": {
-      "date": "2026-11-18",
+      "date": "2026-12-16",
       "items": [
         [
           "In Progress",
           "Mortgage Stack Visualization",
-          "Reviewing updated drafts of the mortgage technology stack visual ahead of the Winter Summit."
+          "Reviewing updated mortgage technology stack visuals and preparing to upload the new version ahead of the Winter Summit."
         ],
         [
           "In Progress",
           "Digital Identity Matrix",
-          "Building out the Digital Identity Matrix, starting with outreach to the eMortgage CoP."
+          "Outreach to the eMortgage group produced a list of IDs used for notaries; next is learning how other groups approach it."
         ],
         [
           "Up Next",
           "Winter Summit Session",
-          "Planning Summit discussions on AI-enabled fraud, encryption and data minimization."
+          "Planning the January 14 Summit session on AI-enabled fraud, encryption and data minimization."
         ]
       ]
     },
     "secondary": {
-      "date": "2026-12-01",
+      "date": "2026-12-15",
       "items": [
         [
           "In Progress",
@@ -458,7 +458,7 @@
         [
           "In Progress",
           "Adoption Outreach and Webinar",
-          "The webinar now focuses on work product adoption, alongside an outreach message with Marketing and a LinkedIn meeting reminder."
+          "The webinar now focuses on work product adoption, with an outreach message from Marketing and a LinkedIn meeting reminder."
         ]
       ]
     },
@@ -483,27 +483,27 @@
       ]
     },
     "architecture": {
-      "date": "2026-11-12",
+      "date": "2026-12-10",
       "items": [
         [
           "Under Review",
-          "Servicing and Loan Modification Work Requests",
-          "Deciding on reference model changes for Fannie Mae LMFS and the Loan Modification SMART Doc V3 dataset."
+          "Loan Modification and iLAD Work Requests",
+          "The group is deciding on the Loan Modification SMART Doc V3 dataset and the iLAD specification update for 2025 (2.6)."
         ],
         [
-          "Under Review",
-          "v3.6.4 Reference Model Artifacts",
-          "Workgroups are reviewing the v3.6.4 artifacts, with feedback due November 20."
+          "Working Session",
+          "v3.6.4 Reference Model Comment Period",
+          "The group is highlighting the open comment period for the v3.6.4 reference model artifacts."
         ],
         [
-          "In Progress",
-          "Version 3 iGuide",
-          "Tracking the Version 3 iGuide and v3.6.x schema validation work."
+          "Published",
+          "Version 3 iGuide Final Publication",
+          "The Version 3 iGuide is being published as final, with next steps on the v3.6.0 schema bug also on the agenda."
         ]
       ]
     },
     "avm": {
-      "date": "2026-11-30",
+      "date": "2026-12-14",
       "items": [
         [
           "Working Session",
