@@ -221,7 +221,10 @@
       "day": "Thursday",
       "cadence": "1st & 3rd Thursday",
       "time": "1–2pm ET",
-      "join": "https://mba-org.zoom.us/j/86180371977"
+      "join": "https://mba-org.zoom.us/j/86180371977",
+      "cancelled": [
+        "2026-12-17"
+      ]
     },
     {
       "name": "Secondary COP",
