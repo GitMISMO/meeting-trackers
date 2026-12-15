@@ -1,6 +1,6 @@
 {
   "note": "Public meeting schedule for the MISMO website. Maintained in MISMO’s meeting tracker and published automatically.",
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "groups": [
     {
       "name": "AI Governance Forum",
@@ -247,7 +247,6 @@
       "time": "1–2pm ET",
       "join": "https://mba-org.zoom.us/j/87030588927",
       "cancelled": [
-        "2026-12-14",
         "2026-12-23"
       ]
     },
@@ -265,10 +264,7 @@
       "day": "Monday",
       "cadence": "2nd Monday",
       "time": "1–2pm ET",
-      "join": "https://mba-org.zoom.us/j/89444784294",
-      "cancelled": [
-        "2026-12-14"
-      ]
+      "join": "https://mba-org.zoom.us/j/89444784294"
     },
     {
       "name": "Title and Closing Docs to Data DWG",
