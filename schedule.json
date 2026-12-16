@@ -1,6 +1,6 @@
 {
   "note": "Public meeting schedule for the MISMO website. Maintained in MISMO’s meeting tracker and published automatically.",
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "groups": [
     {
       "name": "AI Governance Forum",
@@ -167,10 +167,7 @@
       "day": "Tuesday",
       "cadence": "1st & 3rd Tuesday",
       "time": "3–4pm ET",
-      "join": "https://mba-org.zoom.us/j/82404935190",
-      "cancelled": [
-        "2026-12-15"
-      ]
+      "join": "https://mba-org.zoom.us/j/82404935190"
     },
     {
       "name": "Mortgage Compliance Dataset DWG",
