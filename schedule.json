@@ -35,7 +35,10 @@
       "day": "Monday",
       "cadence": "2nd & 4th Monday",
       "time": "3–4pm ET",
-      "join": "https://mba-org.zoom.us/j/83783587917"
+      "join": "https://mba-org.zoom.us/j/83783587917",
+      "cancelled": [
+        "2026-12-28"
+      ]
     },
     {
       "name": "Automated Valuation Model DWG",
