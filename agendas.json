@@ -1,6 +1,6 @@
 {
   "note": "What each MISMO workgroup is working on, from its latest posted meeting agenda. Shown in the What We Are Working On Now boxes on the workgroup pages. Refreshed weekly, automatically.",
-  "updated": "2026-12-14",
+  "updated": "2026-12-16",
   "groups": {
     "digital-interoperability": {
       "date": "2026-12-10",
@@ -323,22 +323,22 @@
       ]
     },
     "credit-reporting": {
-      "date": "2026-12-03",
+      "date": "2026-12-17",
       "items": [
         [
-          "Under Review",
-          "Credit Reporting Maintenance Work Request",
-          "Reviewing the new credit reporting maintenance work request."
+          "Working Session",
+          "Credit Score Maintenance and Model Name Document",
+          "Reviewing and editing the draft documents for the credit score maintenance work and the credit score model name submission."
         ],
         [
           "Working Session",
           "Undisclosed Credit File Monitoring Response",
-          "Defining the fields and containers the bureaus return in the UCFM response file structure."
+          "Reviewing the updated response file structure and gathering feedback on the data all three bureaus return in each container."
         ],
         [
           "Up Next",
           "Winter Summit Agenda Topics",
-          "Identifying credit reporting topics to propose for the Winter Summit agenda."
+          "Finalizing the credit reporting topics to propose for the Winter Summit agenda."
         ]
       ]
     },
@@ -403,22 +403,22 @@
       ]
     },
     "business-process-model": {
-      "date": "2026-12-04",
+      "date": "2026-12-18",
       "items": [
         [
           "Working Session",
-          "Life of Loan 2026.02 Release",
-          "Continuing work on the 2026.02 release of the Life of Loan model."
+          "2026.02 Life of Loan Release",
+          "Working on trademarks and release notes for the 2026.02 release of the Life of Loan model."
         ],
         [
           "Working Session",
-          "Life of Loan 2027.01 Release",
+          "2027.01 Life of Loan Release",
           "Continuing work on the 2027.01 release of the Life of Loan model."
         ],
         [
           "In Progress",
-          "BPM Engineering",
-          "Hearing engineering updates on the business process model."
+          "Winter Summit Planning",
+          "Planning the group's sessions for the upcoming Winter Summit."
         ]
       ]
     },
