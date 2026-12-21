@@ -503,22 +503,22 @@
       ]
     },
     "avm": {
-      "date": "2026-12-14",
+      "date": "2026-12-21",
       "items": [
         [
           "Working Session",
           "AVM Fairness Testing Guidance Document",
-          "Working session on the AVM Fairness Testing guidance document."
+          "The group is holding a working session on the guidance document for AVM fairness testing."
         ],
         [
           "Under Review",
           "AVM Model Name Type Values",
-          "Gathering feedback on reference model values for AVM Model Name Type."
+          "The group is gathering feedback on reference model values for AVM Model Name Type."
         ],
         [
           "In Progress",
           "Common Confidence Score Testing",
-          "Finalizing the Common Confidence Score testing section."
+          "The group is finalizing the Common Confidence Score testing section."
         ]
       ]
     },
