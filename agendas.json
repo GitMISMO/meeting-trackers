@@ -1,6 +1,6 @@
 {
   "note": "What each MISMO workgroup is working on, from its latest posted meeting agenda. Shown in the What We Are Working On Now boxes on the workgroup pages. Refreshed weekly, automatically.",
-  "updated": "2026-12-16",
+  "updated": "2026-12-21",
   "groups": {
     "digital-interoperability": {
       "date": "2026-12-10",
@@ -143,22 +143,22 @@
       ]
     },
     "mortgage-compliance-dataset": {
-      "date": "2026-12-03",
+      "date": "2026-12-17",
       "items": [
         [
           "Working Session",
-          "Requirements for the Next MCD Version",
-          "Discussing the requirements for the next version of the Mortgage Compliance Dataset."
+          "Next Version of the MCD",
+          "The group is working through what should go into the next version of the Mortgage Compliance Dataset."
         ],
         [
-          "In Progress",
-          "MCD Response File",
-          "Hearing an update from the subgroup building the MCD response file."
-        ],
-        [
-          "Open",
+          "Up Next",
           "MISMO Winter Summit Agenda Topics",
-          "Identifying MCD topics to bring to the MISMO Winter Summit agenda."
+          "The group is finalizing the MCD topics it will bring to the MISMO Winter Summit agenda."
+        ],
+        [
+          "Under Review",
+          "Exam Standards Working Group Update",
+          "The group is reviewing a status update from the Exam Standards Working Group."
         ]
       ]
     },
