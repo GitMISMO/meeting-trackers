@@ -54,7 +54,10 @@
       "day": "Wednesday",
       "cadence": "2nd & 4th Wednesday",
       "time": "2–3pm ET",
-      "join": "https://mba-org.zoom.us/j/87615051998"
+      "join": "https://mba-org.zoom.us/j/87615051998",
+      "cancelled": [
+        "2026-12-23"
+      ]
     },
     {
       "name": "Business Process Model COP",
@@ -163,7 +166,10 @@
       "day": "Tuesday",
       "cadence": "4th Tuesday",
       "time": "1–2pm ET",
-      "join": "https://mba-org.zoom.us/j/88023232957"
+      "join": "https://mba-org.zoom.us/j/88023232957",
+      "cancelled": [
+        "2026-12-22"
+      ]
     },
     {
       "name": "MI Claim Submission DWG",
