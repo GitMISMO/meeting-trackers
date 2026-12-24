@@ -1,6 +1,6 @@
 {
   "note": "Public meeting schedule for the MISMO website. Maintained in MISMO’s meeting tracker and published automatically.",
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "groups": [
     {
       "name": "AI Governance Forum",
@@ -54,10 +54,7 @@
       "day": "Wednesday",
       "cadence": "2nd & 4th Wednesday",
       "time": "2–3pm ET",
-      "join": "https://mba-org.zoom.us/j/87615051998",
-      "cancelled": [
-        "2026-12-23"
-      ]
+      "join": "https://mba-org.zoom.us/j/87615051998"
     },
     {
       "name": "Business Process Model COP",
@@ -143,10 +140,7 @@
       "day": "Wednesday",
       "cadence": "4th Wednesday",
       "time": "3–4pm ET",
-      "join": "https://mba-org.zoom.us/j/85930714859",
-      "cancelled": [
-        "2026-12-23"
-      ]
+      "join": "https://mba-org.zoom.us/j/85930714859"
     },
     {
       "name": "Information Management",
@@ -250,7 +244,6 @@
       "time": "1–2pm ET",
       "join": "https://mba-org.zoom.us/j/87030588927",
       "cancelled": [
-        "2026-12-23",
         "2027-01-13"
       ]
     },
