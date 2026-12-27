@@ -123,12 +123,8 @@ from the original Zoom workbook would reintroduce him unless that workbook is co
 
 ## Known Data Gaps
 
-- 71 people have no company on file, which puts **147 attendance records outside every company
-  total**. The Companies list says so on screen. Giving those people a company is the highest-value
-  cleanup available.
-- 4 companies have no category.
-- One active workgroup (Private Label RMBS Valuation DWG) has no cadence set.
-
-All three are listed under **Data Health** on the Stats page.
+Some people have no company on file (their attendance sits outside every company total), and some active groups have
+no cadence set. The current counts are under **Data Health** on the Stats page; giving people a company is the
+highest-value cleanup.
 
 <!-- Republished Nov 5, 2026 after a stalled GitHub Pages deploy. -->
