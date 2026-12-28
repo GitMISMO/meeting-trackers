@@ -1,6 +1,6 @@
 {
   "note": "What each MISMO workgroup is working on, from its latest posted meeting agenda. Shown in the What We Are Working On Now boxes on the workgroup pages. Refreshed weekly, automatically.",
-  "updated": "2026-12-21",
+  "updated": "2026-12-28",
   "groups": {
     "digital-interoperability": {
       "date": "2026-12-10",
@@ -663,22 +663,22 @@
       ]
     },
     "information-management": {
-      "date": "2026-12-14",
+      "date": "2027-01-04",
       "items": [
         [
           "Under Review",
-          "Business Process Model Maintenance 2026.02",
-          "Reviewing and deciding on work request WR2026_08 for maintenance of the Business Process Model."
-        ],
-        [
-          "Under Review",
-          "Servicing Data Waterfall Decision Model Specification",
-          "Reviewing and deciding on work request WR2026_02 for the Servicing Data Waterfall Decision Model specification."
+          "Replace EDI 260 X12 Application for Mortgage Insurance Benefits",
+          "Reviewing and deciding on work request WR2023_32 to replace the EDI 260 X12 Application for Mortgage Insurance Benefits."
         ],
         [
           "Up Next",
           "IM Queue",
           "Reviewing the upcoming queue of work products for IM review."
+        ],
+        [
+          "Under Review",
+          "Servicing Data Waterfall Decision Model Specification",
+          "Reviewing and deciding on work request WR2026_02 for the Servicing Data Waterfall Decision Model specification."
         ]
       ]
     },
